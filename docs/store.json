@@ -13,27 +13,27 @@
     {
       "file": "docs/screenshots/activation-paint.png",
       "title": "Activation Paint",
-      "description": "A gold brick panel in a wooden house: the left half active, the right half actuated, and every second column painted so it shows the opposite light tint."
+      "description": "Painted gold bricks: on the active half they look dark, on the actuated half bright."
     },
     {
       "file": "docs/screenshots/logic-sensors.png",
       "title": "Logic sensors",
-      "description": "A grey brick room with a Player Above Logic Sensor and a Player Near Logic Sensor on the floor, with the sensor area outlined."
+      "description": "A Player Above sensor with its detection area outlined, and a Player Near sensor beside the player."
     },
     {
       "file": "docs/screenshots/lightning-rod.png",
       "title": "Lightning Rod",
-      "description": "A Lightning Rod on a grassy hill in a thunderstorm, struck by lightning beside a zombie."
+      "description": "A Lightning Rod striking a zombie in a thunderstorm."
     },
     {
       "file": "docs/screenshots/ghost-block-wand.png",
       "title": "Ghost Block Wand",
-      "description": "A red brick wall with a plank backing, turned into semi-transparent passable ghost blocks around the player."
+      "description": "A brick wall turned into see-through ghost blocks the player can walk through."
     },
     {
       "file": "docs/screenshots/lodebreaker.png",
       "title": "Lodebreaker",
-      "description": "An ore outcrop with the copper and iron mined out and actuated gold and silver ore left in place."
+      "description": "Copper and iron ore mined out around the player, with actuated gold and silver ore left in place."
     }
   ]
 }

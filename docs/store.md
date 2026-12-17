@@ -2,7 +2,7 @@
 
 Five building and wiring tools for Terraria in one mod: Activation Paint, resizable logic sensors, a Lightning Rod, the Ghost Block Wand and the Lodebreaker pickaxe. Each tool has its own section and on/off switch in Mod Configuration.
 
-![A gold brick panel in a wooden house: the left half active, the right half actuated, and every second column painted so it shows the opposite light tint](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/activation-paint.png)
+![Painted gold bricks: on the active half they look dark, on the actuated half bright](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/activation-paint.png)
 
 ## Activation Paint
 
@@ -16,13 +16,13 @@ Hammer a Player Above Logic Sensor to cycle eight areas from the vanilla 5x10 th
 
 Craft a Player Near Logic Sensor from one Player Above Logic Sensor and 5 Wire at a Tinkerer's Workbench. It detects players in a centred square from 1x1 up to 9x9 and cycles through 1x1, 3x3, 5x5, 7x7 and 9x9. Both sensors pulse wire on state changes and when removed while active, save presets with the world and sync hammer changes in multiplayer. Turn the area chat messages and the area outline off in the config.
 
-![A grey brick room with a Player Above Logic Sensor and a Player Near Logic Sensor on the floor, with the sensor area outlined](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/logic-sensors.png)
+![A Player Above sensor with its detection area outlined, and a Player Near sensor beside the player](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/logic-sensors.png)
 
 ## Lightning Rod
 
 Craft a Lightning Rod at an Anvil from 10 Iron or Lead Bars and 5 Copper or Tin Bars. Place it on solid ground under open sky to catch natural lightning during storms. Each strike damages enemies within 8 tiles from 100 at the centre down to 50 at the edge and applies Electrified for 4 seconds. Wire any tile of the rod to a switch or timer to call down a strike on demand, indoors or underground.
 
-![A Lightning Rod on a grassy hill in a thunderstorm, struck by lightning beside a zombie](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lightning-rod.png)
+![A Lightning Rod striking a zombie in a thunderstorm](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lightning-rod.png)
 
 Turn natural attraction and wire triggering on or off, and set strike damage, radius, cooldown, attraction range, knockback and Electrified duration in the config.
 
@@ -32,13 +32,13 @@ Craft a Ghost Block Wand at a Work Bench with 12 Stone Blocks, 5 Cobwebs and 1 F
 
 Ghost blocks do not collide or block light, keep their paint and coating, and cannot be mined, exploded or dropped by accident. A block that would restore inside a player or town NPC waits until they move clear. Clentaminator spray and other biome conversions still work: the stored block converts and restores as the converted block when the timer ends. The tooltip shows the settings in use, how many ghost blocks are active and when the next one restores.
 
-![A red brick wall with a plank backing, turned into semi-transparent passable ghost blocks around the player](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/ghost-block-wand.png)
+![A brick wall turned into see-through ghost blocks the player can walk through](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/ghost-block-wand.png)
 
 ## Lodebreaker
 
 Craft a Lodebreaker at a Mythril or Orichalcum Anvil from 12 Hallowed Bars and 10 Amethyst. This pickaxe has 200 pickaxe power, 40 melee damage and +2 tile range. Hold it and it mines ore around you, nearest first, at the configured rate. It targets any tile flagged as ore, including modded ores, skips ore above its pickaxe power, and leaves actuated ore alone by default so wired builds stay intact. It still works as a normal pickaxe when swung.
 
-![An ore outcrop with the copper and iron mined out and actuated gold and silver ore left in place](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lodebreaker.png)
+![Copper and iron ore mined out around the player, with actuated gold and silver ore left in place](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lodebreaker.png)
 
 Settings cover automatic mining, excavation radius from 3 to 16 tiles, blocks mined per second from 1 to 20, and actuated ore. The item tooltip shows the current radius and rate.
 

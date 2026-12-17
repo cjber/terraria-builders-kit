@@ -5,7 +5,7 @@ Builder's Kit adds five building and wiring tools to Terraria in one mod: Activa
 [![CI](https://github.com/cjber/terraria-builders-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/terraria-builders-kit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/terraria-builders-kit)](https://github.com/cjber/terraria-builders-kit/releases)
 
-![A gold brick panel in a wooden house: the left half active, the right half actuated, and every second column painted so it shows the opposite light tint](docs/screenshots/activation-paint.png)
+![Painted gold bricks: on the active half they look dark, on the actuated half bright](docs/screenshots/activation-paint.png)
 
 A gold brick panel with active bricks on the left and actuated bricks on the right. Painted columns show the opposite tint: painted active bricks look dark, and painted actuated bricks look bright, while every brick behaves as before.
 
@@ -36,7 +36,7 @@ Hammer a Player Above Logic Sensor to cycle eight areas: 5x10 (vanilla default),
 
 Craft a Player Near Logic Sensor from one Player Above Logic Sensor and 5 Wire at a Tinkerer's Workbench. It detects players in a square centred on itself and cycles through 1x1, 3x3, 5x5, 7x7 and 9x9 areas. Wire either sensor to send a pulse when a player enters or leaves its area, and once when it is removed while active. Use a pickaxe to pick either sensor up.
 
-![A grey brick room with a Player Above Logic Sensor and a Player Near Logic Sensor on the floor, with the sensor area outlined](docs/screenshots/logic-sensors.png)
+![A Player Above sensor with its detection area outlined, and a Player Near sensor beside the player](docs/screenshots/logic-sensors.png)
 
 The Player Above sensor with its area outlined, and the Player Near sensor set to 5x5.
 
@@ -48,7 +48,7 @@ Craft a Lightning Rod at an Anvil from 10 Iron or Lead Bars and 5 Copper or Tin 
 
 During thunderstorms, a natural lightning flash hits the nearest rod within 60 tiles of a player when the rod has open sky above it. A strike damages enemies within 8 tiles, from 100 at the centre down to 50 at the edge, and applies Electrified for 4 seconds. Wire any tile of the rod to a switch or timer to call down a strike on demand, indoors or underground.
 
-![A Lightning Rod on a grassy hill in a thunderstorm, struck by lightning beside a zombie](docs/screenshots/lightning-rod.png)
+![A Lightning Rod striking a zombie in a thunderstorm](docs/screenshots/lightning-rod.png)
 
 A wired rod calls down a bolt in a storm. The zombie beside it takes damage with distance falloff.
 
@@ -62,7 +62,7 @@ Ghost blocks keep their original texture at half opacity with a pale blue tint, 
 
 Clentaminator spray and other biome conversions still work on ghost blocks. The stored block converts and stays ghosted until the timer ends, then restores as the converted block instead of leaving a hole.
 
-![A red brick wall with a plank backing, turned into semi-transparent passable ghost blocks around the player](docs/screenshots/ghost-block-wand.png)
+![A brick wall turned into see-through ghost blocks the player can walk through](docs/screenshots/ghost-block-wand.png)
 
 A brick wall ghosted with the wand. The player stands inside the passable blocks, which keep their original textures.
 
@@ -74,7 +74,7 @@ Craft a Lodebreaker at a Mythril or Orichalcum Anvil from 12 Hallowed Bars and 1
 
 While held, the Lodebreaker finds ore in a circular radius around you and mines it nearest first at the configured rate. It targets any tile flagged as ore, including modded ores, and skips ore that needs more pickaxe power than it has. Actuated ore is left alone by default so wired builds stay intact; turn on Mine actuated ore to include it. Ore beyond the radius is left untouched. The item tooltip shows the current radius and rate, or says that automatic mining is off.
 
-![An ore outcrop with the copper and iron mined out and actuated gold and silver ore left in place](docs/screenshots/lodebreaker.png)
+![Copper and iron ore mined out around the player, with actuated gold and silver ore left in place](docs/screenshots/lodebreaker.png)
 
 The Lodebreaker mined out the copper and iron seam while leaving the actuated gold and silver ore in place.
 

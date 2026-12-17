@@ -63,6 +63,8 @@ public class BuildersKitCapture : ModSystem
     private int groundY;
     private Vector2 cameraFocus;
     private float zoom = 3f;
+    private bool swing;
+    private bool lightGround;
     private bool hasCameraFocus;
     private int rodX;
     private int rodTopY;
@@ -100,6 +102,7 @@ public class BuildersKitCapture : ModSystem
         public bool YellowWire;
         public byte TileColor;
         public bool FullBright;
+        public bool WallFullBright;
         public bool Invisible;
         public byte BlockType;
     }
@@ -209,8 +212,33 @@ public class BuildersKitCapture : ModSystem
         }
     }
 
+    public override void PostUpdateInput()
+    {
+        // Hold the held item mid-swing so a player can see the tool in the character's hand.
+        if (Staging && swing)
+        {
+            Player player = Main.LocalPlayer;
+            int max = Math.Max(8, player.HeldItem.useAnimation);
+            player.itemAnimationMax = max;
+            player.itemAnimation = max / 2;
+            player.itemTime = 0;
+        }
+    }
+
     public override void PostUpdateEverything()
     {
+        if (Staging && lightGround)
+        {
+            // Dirt under the floor and the shot's subject stay unlit in daylight otherwise.
+            for (int x = baseX - 14; x <= baseX + 14; x += 2)
+            {
+                for (int y = groundY; y <= groundY + 3; y++)
+                {
+                    Lighting.AddLight(x, y, 0.9f, 0.9f, 0.9f);
+                }
+            }
+        }
+
         if (!active || done || Main.dedServ || Main.gameMenu)
         {
             return;
@@ -348,6 +376,8 @@ public class BuildersKitCapture : ModSystem
         phase = 0;
         timer = 0;
         waitingForSave = false;
+        swing = false;
+        lightGround = false;
         normalOres.Clear();
         keptOres.Clear();
         CleanupPreviousShot();
@@ -536,6 +566,7 @@ public class BuildersKitCapture : ModSystem
                     YellowWire = tile.YellowWire,
                     TileColor = tile.TileColor,
                     FullBright = tile.IsTileFullbright,
+                    WallFullBright = tile.IsWallFullbright,
                     Invisible = tile.IsTileInvisible,
                     BlockType = (byte)tile.BlockType,
                 };
@@ -566,6 +597,7 @@ public class BuildersKitCapture : ModSystem
             tile.YellowWire = saved.YellowWire;
             tile.TileColor = saved.TileColor;
             tile.IsTileFullbright = saved.FullBright;
+            tile.IsWallFullbright = saved.WallFullBright;
             tile.IsTileInvisible = saved.Invisible;
             tile.BlockType = (BlockType)saved.BlockType;
         }
@@ -913,14 +945,24 @@ public class BuildersKitCapture : ModSystem
             (TileID.Torches, -12, groundY - 6));
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, activationPaintBrushType);
-        Frame(player, 2.6f, -2f, 0f);
+        swing = true;
+        lightGround = true;
+        for (int x = panelLeft; x < panelLeft + 12; x++)
+        {
+            for (int y = groundY - 7; y < groundY; y++)
+            {
+                Tile lit = Main.tile[x, y];
+                lit.IsTileFullbright = true;
+            }
+        }
+        Frame(player, 3f, -2f, 3f);
     }
 
     private void StageSensors(Player player)
     {
-        const int height = 13;
+        const int height = 11;
         House(height, TileID.GrayBrick, WallID.GrayBrick);
-        int aboveX = baseX - 5;
+        int aboveX = baseX - 4;
         int aboveY = groundY - 1;
         Tile above = Main.tile[aboveX, aboveY];
         above.HasTile = true;
@@ -928,7 +970,7 @@ public class BuildersKitCapture : ModSystem
         above.TileFrameX = 0;
         above.TileFrameY = 36;
 
-        int nearX = baseX + 5;
+        int nearX = baseX + 3;
         int nearY = groundY - 1;
         Tile near = Main.tile[nearX, nearY];
         near.HasTile = true;
@@ -955,11 +997,6 @@ public class BuildersKitCapture : ModSystem
         {
             Mod.Logger.Warn($"{Prefix} near sensor entity was not placed");
         }
-        for (int x = aboveX; x <= nearX; x++)
-        {
-            SetRedWire(x, groundY - 1);
-        }
-
         object sensorSystem = GetSystem("BuildersKit.Common.SensorPresetSystem");
         Invoke(sensorSystem, "RequestCycle", aboveX, aboveY, 0, false);
         Invoke(sensorSystem, "RequestCycle", nearX, nearY, 0, false);
@@ -970,13 +1007,13 @@ public class BuildersKitCapture : ModSystem
             (TileID.Bookcases, -10, groundY - 1),
             (TileID.Torches, -8, groundY - 3),
             (TileID.Torches, -2, groundY - 3),
-            (TileID.Torches, 2, groundY - 3),
             (TileID.Torches, 8, groundY - 3),
-            (TileID.WorkBenches, 10, groundY - 1),
-            (TileID.Lamps, 12, groundY - 1));
+            (TileID.WorkBenches, 10, groundY - 1));
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ItemID.IronHammer);
-        Frame(player, 2.6f, 0f, 0f);
+        swing = true;
+        lightGround = true;
+        Frame(player, 4f, 4f, 0f);
         aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
 
@@ -1060,8 +1097,11 @@ public class BuildersKitCapture : ModSystem
             {
                 Tile lit = Main.tile[x, y];
                 lit.IsTileFullbright = true;
+                lit.IsWallFullbright = true;
             }
         }
+        swing = true;
+        lightGround = true;
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ghostWandItemType);
         Frame(player, 3f, 0f, 0f);
