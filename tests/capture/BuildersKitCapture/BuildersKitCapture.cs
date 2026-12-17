@@ -36,7 +36,7 @@ public class BuildersKitCapture : ModSystem
     private const int Margin = 3;
 
     // Share of the frame height above the ground line, which leaves only a few daylit tiles below it.
-    private const float GroundLine = 0.86f;
+    private const float GroundLine = 0.83f;
 
     private static readonly string[] ShotFiles =
     {
@@ -1137,85 +1137,55 @@ public class BuildersKitCapture : ModSystem
     /// <summary>Lead candidate: a tall stone hall split by a brick wall, with a doorway of ghost blocks the player walks through.</summary>
     private void StageGhostHall(Player player)
     {
-        const int height = 16;
+        const int height = 12;
         SetConfig("RadiusTiles", 5);
-        House(height, TileID.GrayBrick, WallID.GrayBrick);
+        House(height, TileID.WoodBlock, WallID.BlueDungeon);
         for (int x = baseX - Build + 1; x < baseX + Build; x++)
         {
             SetTile(x, groundY, TileID.WoodBlock);
         }
 
-        // The partition the wand opens up.
+        // A solid gold partition the wand has half dissolved.
         for (int x = baseX - 1; x <= baseX + 1; x++)
         {
             for (int y = groundY - height; y < groundY; y++)
             {
-                SetTile(x, y, TileID.RedBrick);
-            }
-        }
-
-        // Gold-banded pillars, two on each side.
-        foreach (int offset in new[] { -9, -5, 5, 9 })
-        {
-            for (int y = groundY - height; y < groundY; y++)
-            {
-                SetTile(baseX + offset, y, y % 4 == 0 ? TileID.GoldBrick : TileID.GrayBrick);
-            }
-        }
-
-        // A planked floor band and a brick band across the back wall.
-        for (int x = baseX - Build + 1; x < baseX + Build; x++)
-        {
-            for (int y = groundY - 7; y >= groundY - 8; y--)
-            {
-                if (Math.Abs(x - baseX) > 1 && !Main.tile[x, y].HasTile)
-                {
-                    Main.tile[x, y].WallType = WallID.RedBrick;
-                }
+                SetTile(x, y, TileID.GoldBrick);
             }
         }
 
         FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
-        foreach (int offset in new[] { -11, -7, 7, 11 })
+        foreach (int offset in new[] { -8, 8 })
         {
             Place(TileID.Banners, offset, groundY - height + 1);
+            Place(TileID.Chandeliers, offset, groundY - height);
         }
-        Place(TileID.Chandeliers, -7, groundY - height);
-        Place(TileID.Chandeliers, 7, groundY - height);
-        Place(TileID.Chandeliers, -11, groundY - height + 5);
-        Place(TileID.Chandeliers, 11, groundY - height + 5);
-        Place(TileID.Bookcases, -12, groundY - 1);
-        Place(TileID.Tables, -3, groundY - 1);
-        Place(TileID.Lamps, -8, groundY - 1);
-        Place(TileID.Lamps, 8, groundY - 1);
-        Place(TileID.Tables, 4, groundY - 1);
-        Place(TileID.Bookcases, 12, groundY - 1);
-        foreach (int offset in new[] { -3, 3 })
-        {
-            Place(TileID.Torches, offset, groundY - 6);
-        }
-        Place(TileID.Torches, -3, groundY - 11);
-        Place(TileID.Torches, 3, groundY - 11);
+        Place(TileID.Bookcases, -10, groundY - 1);
+        Place(TileID.Tables, -5, groundY - 1);
+        Place(TileID.Lamps, -3, groundY - 1);
+        Place(TileID.Lamps, 6, groundY - 1);
+        Place(TileID.Tables, 9, groundY - 1);
 
         object ghostSystem = GetSystem("BuildersKit.Common.GhostBlockSystem");
-        Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 4);
+        Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 3);
         swing = true;
+        lightGround = true;
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ghostWandItemType);
-        Frame(player, 2.5f, 0f, 0f);
+        Frame(player, 4f, -3f, 0f);
     }
 
     /// <summary>Lead candidate: a furnished workshop whose Player Near sensor is wired to a row of lit lamps.</summary>
     private void StageSensorWorkshop(Player player)
     {
-        const int height = 12;
+        const int height = 11;
         House(height, TileID.WoodBlock, WallID.Wood);
         for (int x = baseX - Build + 1; x < baseX + Build; x++)
         {
             SetTile(x, groundY, TileID.GrayBrick);
         }
 
-        int aboveX = baseX - 8;
+        int aboveX = baseX;
         int aboveY = groundY - 1;
         Tile above = Main.tile[aboveX, aboveY];
         above.HasTile = true;
@@ -1223,38 +1193,29 @@ public class BuildersKitCapture : ModSystem
         above.TileFrameX = 0;
         above.TileFrameY = 36;
 
-        int nearX = baseX - 2;
+        int nearX = baseX + 5;
         int nearY = groundY - 1;
         PlaceNearSensor(nearX, nearY);
         object sensorSystem = GetSystem("BuildersKit.Common.SensorPresetSystem");
         Invoke(sensorSystem, "RequestCycle", aboveX, aboveY, 0, false);
         Invoke(sensorSystem, "RequestCycle", nearX, nearY, 0, false);
 
-        // Wire from the near sensor under a row of lamps.
-        for (int x = nearX; x <= baseX + 11; x++)
-        {
-            SetRedWire(x, groundY - 1);
-        }
-
         FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
-        foreach (int offset in new[] { 2, 5, 8, 11 })
+        foreach (int offset in new[] { -9, -6, 8, 11 })
         {
             Place(TileID.Lamps, offset, groundY - 1);
         }
-        Place(TileID.Bookcases, -12, groundY - 1);
-        Place(TileID.WorkBenches, -5, groundY - 1);
+        Place(TileID.Bookcases, -11, groundY - 1);
+        Place(TileID.WorkBenches, 3, groundY - 1);
         Place(TileID.Chandeliers, -6, groundY - height);
-        Place(TileID.Chandeliers, 4, groundY - height);
-        Place(TileID.Chandeliers, 10, groundY - height);
-        Place(TileID.Banners, -10, groundY - height + 1);
-        Place(TileID.Banners, 0, groundY - height + 1);
-        Place(TileID.Torches, -4, groundY - 6);
-        Place(TileID.Torches, 7, groundY - 6);
+        Place(TileID.Chandeliers, 8, groundY - height);
+        Place(TileID.Banners, -2, groundY - height + 1);
+        Place(TileID.Banners, 12, groundY - height + 1);
         swing = true;
         lightGround = true;
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ItemID.IronHammer);
-        Frame(player, 3f, 0f, 1f);
+        Frame(player, 4f, -1f, 2f);
         aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
 
@@ -1403,7 +1364,7 @@ public class BuildersKitCapture : ModSystem
         player.statMana = player.statManaMax;
         player.velocity = Vector2.Zero;
         player.direction = 1;
-        player.InfoAccMechShowWires = index != 3 && index != 1 && index != 5;
+        player.InfoAccMechShowWires = index != 3 && index != 1 && index != 5 && index != 6;
     }
 
     private int GhostCount()
