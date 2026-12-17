@@ -45,7 +45,13 @@ public class BuildersKitCapture : ModSystem
         "lightning-rod.png",
         "ghost-block-wand.png",
         "lodebreaker.png",
+        "lead-ghost-hall.png",
+        "lead-sensor-workshop.png",
     };
+
+    // The shots one launch takes, as indexes into ShotFiles: the gallery by default, or the names listed in
+    // BUILDERS_KIT_CAPTURE_ONLY (comma separated, without .png) when trying lead candidates.
+    private int[] order = { 0, 1, 2, 3, 4 };
 
     private readonly List<TilePos> normalOres = new();
     private readonly List<TilePos> keptOres = new();
@@ -126,6 +132,12 @@ public class BuildersKitCapture : ModSystem
         if (!active)
         {
             return;
+        }
+        string only = Environment.GetEnvironmentVariable("BUILDERS_KIT_CAPTURE_ONLY") ?? "";
+        if (only.Length > 0)
+        {
+            string[] names = only.Split(',');
+            order = Enumerable.Range(0, ShotFiles.Length).Where(i => Array.IndexOf(names, ShotFiles[i].Replace(".png", "")) >= 0).ToArray();
         }
         captureDir = Environment.GetEnvironmentVariable("BUILDERS_KIT_CAPTURE_DIR");
         if (string.IsNullOrEmpty(captureDir))
@@ -250,11 +262,11 @@ public class BuildersKitCapture : ModSystem
         }
         if (shotIndex < 0)
         {
-            if (savedCount >= ShotFiles.Length)
+            if (savedCount >= order.Length)
             {
                 return;
             }
-            StartShot(savedCount);
+            StartShot(order[savedCount]);
             return;
         }
         ApplyAmbientState();
@@ -273,6 +285,10 @@ public class BuildersKitCapture : ModSystem
                 break;
             case 3:
                 UpdateStaticShot(60);
+                break;
+            case 5:
+            case 6:
+                UpdateStaticShot(70);
                 break;
             default:
                 UpdateLodebreakerShot();
@@ -362,7 +378,7 @@ public class BuildersKitCapture : ModSystem
         shotIndex = -1;
         phase = 0;
         timer = 0;
-        if (savedCount >= ShotFiles.Length)
+        if (savedCount >= order.Length)
         {
             done = true;
             Mod.Logger.Info($"{Prefix} DONE");
@@ -429,6 +445,12 @@ public class BuildersKitCapture : ModSystem
                 break;
             case 3:
                 StageGhost(player);
+                break;
+            case 5:
+                StageGhostHall(player);
+                break;
+            case 6:
+                StageSensorWorkshop(player);
                 break;
             default:
                 StageLodebreaker(player);
@@ -958,20 +980,8 @@ public class BuildersKitCapture : ModSystem
         Frame(player, 3f, -2f, 3f);
     }
 
-    private void StageSensors(Player player)
+    private void PlaceNearSensor(int nearX, int nearY)
     {
-        const int height = 11;
-        House(height, TileID.GrayBrick, WallID.GrayBrick);
-        int aboveX = baseX - 4;
-        int aboveY = groundY - 1;
-        Tile above = Main.tile[aboveX, aboveY];
-        above.HasTile = true;
-        above.TileType = (ushort)TileID.LogicSensor;
-        above.TileFrameX = 0;
-        above.TileFrameY = 36;
-
-        int nearX = baseX + 3;
-        int nearY = groundY - 1;
         Tile near = Main.tile[nearX, nearY];
         near.HasTile = true;
         near.TileType = (ushort)playerNearTileType;
@@ -997,6 +1007,23 @@ public class BuildersKitCapture : ModSystem
         {
             Mod.Logger.Warn($"{Prefix} near sensor entity was not placed");
         }
+    }
+
+    private void StageSensors(Player player)
+    {
+        const int height = 11;
+        House(height, TileID.GrayBrick, WallID.GrayBrick);
+        int aboveX = baseX - 4;
+        int aboveY = groundY - 1;
+        Tile above = Main.tile[aboveX, aboveY];
+        above.HasTile = true;
+        above.TileType = (ushort)TileID.LogicSensor;
+        above.TileFrameX = 0;
+        above.TileFrameY = 36;
+
+        int nearX = baseX + 3;
+        int nearY = groundY - 1;
+        PlaceNearSensor(nearX, nearY);
         object sensorSystem = GetSystem("BuildersKit.Common.SensorPresetSystem");
         Invoke(sensorSystem, "RequestCycle", aboveX, aboveY, 0, false);
         Invoke(sensorSystem, "RequestCycle", nearX, nearY, 0, false);
@@ -1105,6 +1132,130 @@ public class BuildersKitCapture : ModSystem
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ghostWandItemType);
         Frame(player, 3f, 0f, 0f);
+    }
+
+    /// <summary>Lead candidate: a tall stone hall split by a brick wall, with a doorway of ghost blocks the player walks through.</summary>
+    private void StageGhostHall(Player player)
+    {
+        const int height = 16;
+        SetConfig("RadiusTiles", 5);
+        House(height, TileID.GrayBrick, WallID.GrayBrick);
+        for (int x = baseX - Build + 1; x < baseX + Build; x++)
+        {
+            SetTile(x, groundY, TileID.WoodBlock);
+        }
+
+        // The partition the wand opens up.
+        for (int x = baseX - 1; x <= baseX + 1; x++)
+        {
+            for (int y = groundY - height; y < groundY; y++)
+            {
+                SetTile(x, y, TileID.RedBrick);
+            }
+        }
+
+        // Gold-banded pillars, two on each side.
+        foreach (int offset in new[] { -9, -5, 5, 9 })
+        {
+            for (int y = groundY - height; y < groundY; y++)
+            {
+                SetTile(baseX + offset, y, y % 4 == 0 ? TileID.GoldBrick : TileID.GrayBrick);
+            }
+        }
+
+        // A planked floor band and a brick band across the back wall.
+        for (int x = baseX - Build + 1; x < baseX + Build; x++)
+        {
+            for (int y = groundY - 7; y >= groundY - 8; y--)
+            {
+                if (Math.Abs(x - baseX) > 1 && !Main.tile[x, y].HasTile)
+                {
+                    Main.tile[x, y].WallType = WallID.RedBrick;
+                }
+            }
+        }
+
+        FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
+        foreach (int offset in new[] { -11, -7, 7, 11 })
+        {
+            Place(TileID.Banners, offset, groundY - height + 1);
+        }
+        Place(TileID.Chandeliers, -7, groundY - height);
+        Place(TileID.Chandeliers, 7, groundY - height);
+        Place(TileID.Chandeliers, -11, groundY - height + 5);
+        Place(TileID.Chandeliers, 11, groundY - height + 5);
+        Place(TileID.Bookcases, -12, groundY - 1);
+        Place(TileID.Tables, -3, groundY - 1);
+        Place(TileID.Lamps, -8, groundY - 1);
+        Place(TileID.Lamps, 8, groundY - 1);
+        Place(TileID.Tables, 4, groundY - 1);
+        Place(TileID.Bookcases, 12, groundY - 1);
+        foreach (int offset in new[] { -3, 3 })
+        {
+            Place(TileID.Torches, offset, groundY - 6);
+        }
+        Place(TileID.Torches, -3, groundY - 11);
+        Place(TileID.Torches, 3, groundY - 11);
+
+        object ghostSystem = GetSystem("BuildersKit.Common.GhostBlockSystem");
+        Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 4);
+        swing = true;
+        Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
+        Hold(player, ghostWandItemType);
+        Frame(player, 2.5f, 0f, 0f);
+    }
+
+    /// <summary>Lead candidate: a furnished workshop whose Player Near sensor is wired to a row of lit lamps.</summary>
+    private void StageSensorWorkshop(Player player)
+    {
+        const int height = 12;
+        House(height, TileID.WoodBlock, WallID.Wood);
+        for (int x = baseX - Build + 1; x < baseX + Build; x++)
+        {
+            SetTile(x, groundY, TileID.GrayBrick);
+        }
+
+        int aboveX = baseX - 8;
+        int aboveY = groundY - 1;
+        Tile above = Main.tile[aboveX, aboveY];
+        above.HasTile = true;
+        above.TileType = (ushort)TileID.LogicSensor;
+        above.TileFrameX = 0;
+        above.TileFrameY = 36;
+
+        int nearX = baseX - 2;
+        int nearY = groundY - 1;
+        PlaceNearSensor(nearX, nearY);
+        object sensorSystem = GetSystem("BuildersKit.Common.SensorPresetSystem");
+        Invoke(sensorSystem, "RequestCycle", aboveX, aboveY, 0, false);
+        Invoke(sensorSystem, "RequestCycle", nearX, nearY, 0, false);
+
+        // Wire from the near sensor under a row of lamps.
+        for (int x = nearX; x <= baseX + 11; x++)
+        {
+            SetRedWire(x, groundY - 1);
+        }
+
+        FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
+        foreach (int offset in new[] { 2, 5, 8, 11 })
+        {
+            Place(TileID.Lamps, offset, groundY - 1);
+        }
+        Place(TileID.Bookcases, -12, groundY - 1);
+        Place(TileID.WorkBenches, -5, groundY - 1);
+        Place(TileID.Chandeliers, -6, groundY - height);
+        Place(TileID.Chandeliers, 4, groundY - height);
+        Place(TileID.Chandeliers, 10, groundY - height);
+        Place(TileID.Banners, -10, groundY - height + 1);
+        Place(TileID.Banners, 0, groundY - height + 1);
+        Place(TileID.Torches, -4, groundY - 6);
+        Place(TileID.Torches, 7, groundY - 6);
+        swing = true;
+        lightGround = true;
+        Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
+        Hold(player, ItemID.IronHammer);
+        Frame(player, 3f, 0f, 1f);
+        aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
 
     private void StageLodebreaker(Player player)
@@ -1252,7 +1403,7 @@ public class BuildersKitCapture : ModSystem
         player.statMana = player.statManaMax;
         player.velocity = Vector2.Zero;
         player.direction = 1;
-        player.InfoAccMechShowWires = index != 3 && index != 1;
+        player.InfoAccMechShowWires = index != 3 && index != 1 && index != 5;
     }
 
     private int GhostCount()
