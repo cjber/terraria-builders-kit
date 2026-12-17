@@ -242,8 +242,8 @@ for name in names:
     if mean < 45.0 or std < 12.0:
         print(f"  rejected: dark or blank", file=sys.stderr)
         failed = True
-    if dark > 0.35:
-        print(f"  rejected: more than a third dark pixels ({dark:.2f})", file=sys.stderr)
+    if dark > 0.15:
+        print(f"  rejected: more than 15 percent dark pixels ({dark:.2f})", file=sys.stderr)
         failed = True
 if failed:
     sys.exit(1)
