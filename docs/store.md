@@ -2,7 +2,7 @@
 
 Five building and wiring tools for Terraria in one mod: Activation Paint, resizable logic sensors, a Lightning Rod, the Ghost Block Wand and the Lodebreaker pickaxe. Each tool has its own section and on/off switch in Mod Configuration.
 
-![Activation Paintbrush held beside a gold brick panel in a wooden frame, with painted columns showing the opposite light tint](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/activation-paint.png)
+![A gold brick panel in a wooden house: the left half active, the right half actuated, and every second column painted so it shows the opposite light tint](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/activation-paint.png)
 
 ## Activation Paint
 
@@ -16,7 +16,7 @@ Hammer a Player Above Logic Sensor to cycle eight areas from the vanilla 5x10 th
 
 Craft a Player Near Logic Sensor from one Player Above Logic Sensor and 5 Wire at a Tinkerer's Workbench. It detects players in a centred square from 1x1 up to 9x9 and cycles through 1x1, 3x3, 5x5, 7x7 and 9x9. Both sensors pulse wire on state changes and when removed while active, save presets with the world and sync hammer changes in multiplayer. Turn the area chat messages and the area outline off in the config.
 
-![A wooden workshop with a Player Above Logic Sensor and a Player Near Logic Sensor wired along the floor, with the sensor area outlined](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/logic-sensors.png)
+![A grey brick room with a Player Above Logic Sensor and a Player Near Logic Sensor on the floor, with the sensor area outlined](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/logic-sensors.png)
 
 ## Lightning Rod
 
@@ -32,13 +32,13 @@ Craft a Ghost Block Wand at a Work Bench with 12 Stone Blocks, 5 Cobwebs and 1 F
 
 Ghost blocks do not collide or block light, keep their paint and coating, and cannot be mined, exploded or dropped by accident. A block that would restore inside a player or town NPC waits until they move clear. Clentaminator spray and other biome conversions still work: the stored block converts and restores as the converted block when the timer ends. The tooltip shows the settings in use, how many ghost blocks are active and when the next one restores.
 
-![A Ghost Block Wand held inside a stone outcrop turned into semi-transparent passable ghost blocks](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/ghost-block-wand.png)
+![A red brick wall with a plank backing, turned into semi-transparent passable ghost blocks around the player](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/ghost-block-wand.png)
 
 ## Lodebreaker
 
 Craft a Lodebreaker at a Mythril or Orichalcum Anvil from 12 Hallowed Bars and 10 Amethyst. This pickaxe has 200 pickaxe power, 40 melee damage and +2 tile range. Hold it and it mines ore around you, nearest first, at the configured rate. It targets any tile flagged as ore, including modded ores, skips ore above its pickaxe power, and leaves actuated ore alone by default so wired builds stay intact. It still works as a normal pickaxe when swung.
 
-![The Lodebreaker selected beside an ore outcrop with the copper and iron mined out and actuated gold and silver ore left in place](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lodebreaker.png)
+![An ore outcrop with the copper and iron mined out and actuated gold and silver ore left in place](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lodebreaker.png)
 
 Settings cover automatic mining, excavation radius from 3 to 16 tiles, blocks mined per second from 1 to 20, and actuated ore. The item tooltip shows the current radius and rate.
 

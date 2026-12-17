@@ -5,9 +5,9 @@ Builder's Kit adds five building and wiring tools to Terraria in one mod: Activa
 [![CI](https://github.com/cjber/terraria-builders-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/terraria-builders-kit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/terraria-builders-kit)](https://github.com/cjber/terraria-builders-kit/releases)
 
-![Activation Paintbrush held beside a gold brick panel in a wooden frame, with painted columns showing the opposite light tint](docs/screenshots/activation-paint.png)
+![A gold brick panel in a wooden house: the left half active, the right half actuated, and every second column painted so it shows the opposite light tint](docs/screenshots/activation-paint.png)
 
-The Activation Paintbrush beside a four-column gold brick panel. Painted active bricks look dark, and painted actuated bricks look bright, while every brick behaves as before.
+A gold brick panel with active bricks on the left and actuated bricks on the right. Painted columns show the opposite tint: painted active bricks look dark, and painted actuated bricks look bright, while every brick behaves as before.
 
 ## Install
 
@@ -36,9 +36,9 @@ Hammer a Player Above Logic Sensor to cycle eight areas: 5x10 (vanilla default),
 
 Craft a Player Near Logic Sensor from one Player Above Logic Sensor and 5 Wire at a Tinkerer's Workbench. It detects players in a square centred on itself and cycles through 1x1, 3x3, 5x5, 7x7 and 9x9 areas. Wire either sensor to send a pulse when a player enters or leaves its area, and once when it is removed while active. Use a pickaxe to pick either sensor up.
 
-![A wooden workshop with a Player Above Logic Sensor and a Player Near Logic Sensor wired along the floor, with the sensor area outlined](docs/screenshots/logic-sensors.png)
+![A grey brick room with a Player Above Logic Sensor and a Player Near Logic Sensor on the floor, with the sensor area outlined](docs/screenshots/logic-sensors.png)
 
-The Player Above sensor outlined at 3x10 with a hammer held, and the Player Near sensor set to 5x5, shown in the chat log.
+The Player Above sensor with its area outlined, and the Player Near sensor set to 5x5.
 
 Turn area chat messages or the area outline off in the Logic Sensors section of the config.
 
@@ -62,9 +62,9 @@ Ghost blocks keep their original texture at half opacity with a pale blue tint, 
 
 Clentaminator spray and other biome conversions still work on ghost blocks. The stored block converts and stays ghosted until the timer ends, then restores as the converted block instead of leaving a hole.
 
-![A Ghost Block Wand held inside a stone outcrop turned into semi-transparent passable ghost blocks](docs/screenshots/ghost-block-wand.png)
+![A red brick wall with a plank backing, turned into semi-transparent passable ghost blocks around the player](docs/screenshots/ghost-block-wand.png)
 
-A stone outcrop ghosted with the wand. The player stands inside the passable blocks, which keep their original textures.
+A brick wall ghosted with the wand. The player stands inside the passable blocks, which keep their original textures.
 
 The wand tooltip shows the current duration, radius and reach, and, while ghost blocks exist, how many there are and when the next one restores. Turn the wand on or off and change duration, radius and reach in the Ghost Block Wand section of the config. Existing ghost blocks still restore when the wand is switched off.
 
@@ -74,7 +74,7 @@ Craft a Lodebreaker at a Mythril or Orichalcum Anvil from 12 Hallowed Bars and 1
 
 While held, the Lodebreaker finds ore in a circular radius around you and mines it nearest first at the configured rate. It targets any tile flagged as ore, including modded ores, and skips ore that needs more pickaxe power than it has. Actuated ore is left alone by default so wired builds stay intact; turn on Mine actuated ore to include it. Ore beyond the radius is left untouched. The item tooltip shows the current radius and rate, or says that automatic mining is off.
 
-![The Lodebreaker selected beside an ore outcrop with the copper and iron mined out and actuated gold and silver ore left in place](docs/screenshots/lodebreaker.png)
+![An ore outcrop with the copper and iron mined out and actuated gold and silver ore left in place](docs/screenshots/lodebreaker.png)
 
 The Lodebreaker mined out the copper and iron seam while leaving the actuated gold and silver ore in place.
 

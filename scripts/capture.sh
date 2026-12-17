@@ -20,9 +20,8 @@ export LD_LIBRARY_PATH="$tml/Libraries/Native/Linux${LD_LIBRARY_PATH:+:$LD_LIBRA
 real_home=$HOME
 save=$PWD/.tml-save/capture
 out=$PWD/.cache/capture-out
-assets=$PWD/.cache/capture-textures
-rm -rf "$save" "$out" "$assets"
-mkdir -p "$save/Mods" "$save/Worlds" "$save/home/.steam" "$out" "$assets"
+rm -rf "$save" "$out"
+mkdir -p "$save/Mods" "$save/Worlds" "$save/home/.steam" "$out"
 cp dist/terraria-builders-kit.tmod "$save/Mods/BuildersKit.tmod"
 dotnet build tests/capture/BuildersKitCapture/BuildersKitCapture.csproj \
   -p:TmlDir="$tml" "-p:ExtraBuildModFlags=-tmlsavedirectory $save"
@@ -33,51 +32,12 @@ fi
 printf '[\n  "BuildersKit",\n  "BuildersKitCapture"\n]\n' > "$save/Mods/enabled.json"
 ln -sfn "$real_home/.local/share/Steam/linux64" "$save/home/.steam/sdk64"
 
-# tModLoader's client needs a running Steam client. Start a temporary headless one on its own
-# Xvfb display when none is running, and stop only the processes started here.
+# Cleanup is defined first, so an interrupt or failure at any later step still stops what exists.
+gen_pid=
 steam_display=
 steam_xvfb_pid=
 started_steam=0
-steam_pids_before=$save/steam-pids-before.txt
-ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }' > "$steam_pids_before"
-if [[ ! -s $steam_pids_before ]]; then
-  started_steam=1
-  for n in $(seq 120 199); do
-    if [[ ! -e /tmp/.X11-unix/X$n ]]; then
-      steam_display=$n
-      break
-    fi
-  done
-  if [[ -z $steam_display ]]; then
-    echo "no free X display for Steam" >&2
-    exit 1
-  fi
-  Xvfb ":$steam_display" -screen 0 1024x768x24 -nolisten tcp > "$save/steam-xvfb.log" 2>&1 &
-  steam_xvfb_pid=$!
-  sleep 1
-  setsid env DISPLAY=":$steam_display" steam -silent -nobrowser -noreactlogin -nobootstrapupdate -skipinitialbootstrap \
-    > "$save/steam.log" 2>&1 &
-  deadline=$(($(date +%s) + 60))
-  while (( $(date +%s) < deadline )); do
-    if ps -eo comm= | grep -qx steamwebhelper; then
-      sleep 25
-      break
-    fi
-    sleep 1
-  done
-  if ! ps -eo comm= | grep -qx steamwebhelper; then
-    echo "temporary Steam did not start" >&2
-    tail -n 40 "$save/steam.log" >&2 || true
-    exit 1
-  fi
-fi
-
-genlog=$save/gen.log
 fifo=$save/gen.stdin
-mkfifo "$fifo"
-exec 3<>"$fifo"
-port=$((20000 + (RANDOM % 20000)))
-
 client_pid=
 cleanup() {
   set +e
@@ -113,9 +73,52 @@ cleanup() {
     fi
   fi
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-( cd "$tml" && exec env -u BUILDERS_KIT_CAPTURE -u BUILDERS_KIT_CAPTURE_DIR -u BUILDERS_KIT_CAPTURE_ASSETS_DIR dotnet "$tml/tModLoader.dll" \
+# tModLoader's client needs a running Steam client. Start a temporary headless one on its own
+# Xvfb display when none is running, and stop only the processes started here.
+steam_pids_before=$save/steam-pids-before.txt
+ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }' > "$steam_pids_before"
+if [[ ! -s $steam_pids_before ]]; then
+  started_steam=1
+  for n in $(seq 120 199); do
+    if [[ ! -e /tmp/.X11-unix/X$n ]]; then
+      steam_display=$n
+      break
+    fi
+  done
+  if [[ -z $steam_display ]]; then
+    echo "no free X display for Steam" >&2
+    exit 1
+  fi
+  Xvfb ":$steam_display" -screen 0 1024x768x24 -nolisten tcp > "$save/steam-xvfb.log" 2>&1 &
+  steam_xvfb_pid=$!
+  sleep 1
+  setsid env DISPLAY=":$steam_display" steam -silent -nobrowser -noreactlogin -nobootstrapupdate -skipinitialbootstrap \
+    > "$save/steam.log" 2>&1 &
+  deadline=$(($(date +%s) + 60))
+  while (( $(date +%s) < deadline )); do
+    if ps -eo comm= | grep -qx steamwebhelper; then
+      sleep 25
+      break
+    fi
+    sleep 1
+  done
+  if ! ps -eo comm= | grep -qx steamwebhelper; then
+    echo "temporary Steam did not start" >&2
+    tail -n 40 "$save/steam.log" >&2 || true
+    exit 1
+  fi
+fi
+
+genlog=$save/gen.log
+mkfifo "$fifo"
+exec 3<>"$fifo"
+port=$((20000 + (RANDOM % 20000)))
+
+( cd "$tml" && exec env -u BUILDERS_KIT_CAPTURE -u BUILDERS_KIT_CAPTURE_DIR dotnet "$tml/tModLoader.dll" \
     -server -nosteam -tmlsavedirectory "$save" -modpath "$save/Mods" \
     -world "$save/Worlds/BuildersKitCapture.wld" -autocreate 1 -seed builders-kit-capture -worldname BuildersKitCapture -port "$port" ) \
   <&3 > "$genlog" 2>&1 &
@@ -149,8 +152,8 @@ cp tests/capture/capture-config.json "$save/config.json"
 
 clientlog=$save/client.log
 export CAPTURE_SAVE="$save" CAPTURE_TML="$tml" CAPTURE_WORLD="BuildersKitCapture"
-export BUILDERS_KIT_CAPTURE=1 BUILDERS_KIT_CAPTURE_DIR="$out" BUILDERS_KIT_CAPTURE_ASSETS_DIR="$assets"
-setsid xvfb-run -a -n $((300 + RANDOM % 600)) -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
+export BUILDERS_KIT_CAPTURE=1 BUILDERS_KIT_CAPTURE_DIR="$out"
+setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
   export HOME="$CAPTURE_SAVE/home"
   export XDG_DATA_HOME="$CAPTURE_SAVE/home/.local/share"
   export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"

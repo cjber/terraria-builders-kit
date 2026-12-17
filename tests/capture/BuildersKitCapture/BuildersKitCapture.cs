@@ -73,14 +73,8 @@ public class BuildersKitCapture : ModSystem
     private Vector2 enemyHome;
     private Vector2 aimTile;
     private object config;
-    private Type activationPaintSystemType;
-    private Type ghostSystemType;
-    private Type sensorSystemType;
-    private Type lightningSystemType;
     private Type nearEntityType;
     private int activationPaintBrushType;
-    private int activationPaintType;
-    private int playerNearItemType;
     private int lightningRodItemType;
     private int ghostWandItemType;
     private int lodebreakerItemType;
@@ -306,16 +300,16 @@ public class BuildersKitCapture : ModSystem
         }
         if (timer > 1800)
         {
-            // Save the frame anyway so the image can be judged; the run still finishes every shot.
-            Mod.Logger.Warn($"{Prefix} lodebreaker scene timed out: normal left {left}, kept {kept}/{keptOres.Count}");
-            RequestSave();
+            // Save the frame under a rejected name so it can be judged; the script then reports the shot missing.
+            Mod.Logger.Error($"{Prefix} lodebreaker scene timed out: normal left {left}, kept {kept}/{keptOres.Count}");
+            RequestSave("timeout-");
         }
     }
 
-    private void RequestSave()
+    private void RequestSave(string prefix = "")
     {
         waitingForSave = true;
-        pendingFile = ShotFiles[shotIndex];
+        pendingFile = prefix + ShotFiles[shotIndex];
     }
 
     private void OnPostDraw(GameTime gameTime)
@@ -579,14 +573,8 @@ public class BuildersKitCapture : ModSystem
 
     private void ResolveContent()
     {
-        activationPaintSystemType = FindType("BuildersKit.Common.ActivationPaintSystem");
-        ghostSystemType = FindType("BuildersKit.Common.GhostBlockSystem");
-        sensorSystemType = FindType("BuildersKit.Common.SensorPresetSystem");
-        lightningSystemType = FindType("BuildersKit.Common.LightningRodSystem");
         nearEntityType = FindType("BuildersKit.Content.Tiles.PlayerNearSensorTileEntity");
         activationPaintBrushType = ModContent.Find<ModItem>("BuildersKit", "ActivationPaintbrush").Type;
-        activationPaintType = ModContent.Find<ModItem>("BuildersKit", "ActivationPaint").Type;
-        playerNearItemType = ModContent.Find<ModItem>("BuildersKit", "PlayerNearSensorItem").Type;
         lightningRodItemType = ModContent.Find<ModItem>("BuildersKit", "LightningRod").Type;
         ghostWandItemType = ModContent.Find<ModItem>("BuildersKit", "GhostBlockWand").Type;
         lodebreakerItemType = ModContent.Find<ModItem>("BuildersKit", "Lodebreaker").Type;
@@ -691,6 +679,7 @@ public class BuildersKitCapture : ModSystem
     {
         Tile tile = Main.tile[x, y];
         tile.HasTile = false;
+        tile.BlockType = BlockType.Solid;
         tile.TileType = TileID.Dirt;
         tile.TileFrameX = 0;
         tile.TileFrameY = 0;
@@ -714,6 +703,7 @@ public class BuildersKitCapture : ModSystem
     {
         Tile tile = Main.tile[x, y];
         tile.HasTile = true;
+        tile.BlockType = BlockType.Solid;
         tile.TileType = (ushort)type;
         tile.TileFrameX = 0;
         tile.TileFrameY = 0;
@@ -738,15 +728,6 @@ public class BuildersKitCapture : ModSystem
                 }
             }
         }
-    }
-
-    private bool TryPlaceObject(int x, int y, int type)
-    {
-        if (WorldGen.PlaceObject(x, y, type, true, 0))
-        {
-            return true;
-        }
-        return WorldGen.PlaceTile(x, y, type, mute: true, forced: true, style: 0);
     }
 
     /// <summary>Picks the flattest stretch of natural grassland near spawn that has woods on both sides but none in the build area.</summary>
@@ -932,8 +913,6 @@ public class BuildersKitCapture : ModSystem
             (TileID.Torches, -12, groundY - 6));
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, activationPaintBrushType);
-        player.inventory[1].SetDefaults(activationPaintType);
-        player.inventory[1].stack = 50;
         Frame(player, 2.6f, -2f, 0f);
     }
 
@@ -997,8 +976,6 @@ public class BuildersKitCapture : ModSystem
             (TileID.Lamps, 12, groundY - 1));
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ItemID.IronHammer);
-        player.inventory[1].SetDefaults(playerNearItemType);
-        player.inventory[1].stack = 5;
         Frame(player, 2.6f, 0f, 0f);
         aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
@@ -1076,6 +1053,15 @@ public class BuildersKitCapture : ModSystem
         FrameArea(baseX - 11, groundY - 12, baseX + 11, groundY);
         object ghostSystem = GetSystem("BuildersKit.Common.GhostBlockSystem");
         Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 6);
+        // The pulse clears the coating on the tiles it ghosts, so light the whole wall again directly.
+        for (int x = baseX - 10; x <= baseX + 10; x++)
+        {
+            for (int y = groundY - 11; y < groundY; y++)
+            {
+                Tile lit = Main.tile[x, y];
+                lit.IsTileFullbright = true;
+            }
+        }
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ghostWandItemType);
         Frame(player, 3f, 0f, 0f);
