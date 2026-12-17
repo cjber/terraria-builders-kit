@@ -16,13 +16,13 @@ Hammer a Player Above Logic Sensor to cycle eight areas from the vanilla 5x10 th
 
 Craft a Player Near Logic Sensor from one Player Above Logic Sensor and 5 Wire at a Tinkerer's Workbench. It detects players in a centred square from 1x1 up to 9x9 and cycles through 1x1, 3x3, 5x5, 7x7 and 9x9. Both sensors pulse wire on state changes and when removed while active, save presets with the world and sync hammer changes in multiplayer. Turn the area chat messages and the area outline off in the config.
 
-![A wooden workshop with a Player Above Logic Sensor and a Player Near Logic Sensor wired along the floor, with the sensor area outlined and chat messages showing both sizes](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/logic-sensors.png)
+![A wooden workshop with a Player Above Logic Sensor and a Player Near Logic Sensor wired along the floor, with the sensor area outlined](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/logic-sensors.png)
 
 ## Lightning Rod
 
 Craft a Lightning Rod at an Anvil from 10 Iron or Lead Bars and 5 Copper or Tin Bars. Place it on solid ground under open sky to catch natural lightning during storms. Each strike damages enemies within 8 tiles from 100 at the centre down to 50 at the edge and applies Electrified for 4 seconds. Wire any tile of the rod to a switch or timer to call down a strike on demand, indoors or underground.
 
-![A Lightning Rod on a grassy hill in a thunderstorm, struck by lightning beside a zombie that takes 71 damage, with a red wire running along the ground](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lightning-rod.png)
+![A Lightning Rod on a grassy hill in a thunderstorm, struck by lightning beside a zombie](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lightning-rod.png)
 
 Turn natural attraction and wire triggering on or off, and set strike damage, radius, cooldown, attraction range, knockback and Electrified duration in the config.
 

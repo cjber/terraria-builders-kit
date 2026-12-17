@@ -36,7 +36,7 @@ Hammer a Player Above Logic Sensor to cycle eight areas: 5x10 (vanilla default),
 
 Craft a Player Near Logic Sensor from one Player Above Logic Sensor and 5 Wire at a Tinkerer's Workbench. It detects players in a square centred on itself and cycles through 1x1, 3x3, 5x5, 7x7 and 9x9 areas. Wire either sensor to send a pulse when a player enters or leaves its area, and once when it is removed while active. Use a pickaxe to pick either sensor up.
 
-![A wooden workshop with a Player Above Logic Sensor and a Player Near Logic Sensor wired along the floor, with the sensor area outlined and chat messages showing both sizes](docs/screenshots/logic-sensors.png)
+![A wooden workshop with a Player Above Logic Sensor and a Player Near Logic Sensor wired along the floor, with the sensor area outlined](docs/screenshots/logic-sensors.png)
 
 The Player Above sensor outlined at 3x10 with a hammer held, and the Player Near sensor set to 5x5, shown in the chat log.
 
@@ -48,7 +48,7 @@ Craft a Lightning Rod at an Anvil from 10 Iron or Lead Bars and 5 Copper or Tin 
 
 During thunderstorms, a natural lightning flash hits the nearest rod within 60 tiles of a player when the rod has open sky above it. A strike damages enemies within 8 tiles, from 100 at the centre down to 50 at the edge, and applies Electrified for 4 seconds. Wire any tile of the rod to a switch or timer to call down a strike on demand, indoors or underground.
 
-![A Lightning Rod on a grassy hill in a thunderstorm, struck by lightning beside a zombie that takes 71 damage, with a red wire running along the ground](docs/screenshots/lightning-rod.png)
+![A Lightning Rod on a grassy hill in a thunderstorm, struck by lightning beside a zombie](docs/screenshots/lightning-rod.png)
 
 A wired rod calls down a bolt in a storm. The zombie beside it takes damage with distance falloff.
 
