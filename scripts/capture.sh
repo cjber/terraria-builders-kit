@@ -2,6 +2,7 @@
 # Rebuilds docs/screenshots from a fresh fixed-seed world with the mod and the test-only
 # capture helper loaded. Runs the tModLoader client on its own Xvfb display, never the user's.
 set -euo pipefail
+export SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null # every game, server and Steam started here stays silent
 cd "$(dirname "$0")/.."
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
@@ -177,7 +178,7 @@ while (( $(date +%s) < deadline )); do
   if grep -q 'BUILDERS_KIT_CAPTURE FAIL' "$clientlog" 2>/dev/null; then
     break
   fi
-  if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device' "$clientlog" 2>/dev/null; then
+  if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|offscreen' "$clientlog" 2>/dev/null; then
     break
   fi
   if ! kill -0 "$client_pid" 2>/dev/null; then
@@ -236,6 +237,13 @@ for name in names:
     pixels = list(im.resize((160, 90)).getdata())
     dark = sum(1 for r, g, b in pixels if (r + g + b) / 3.0 < 20) / len(pixels)
     print(f"{name}: {w}x{h} mean={mean:.1f} std={std:.1f} dark={dark:.2f}")
+    quads = [im.crop((x0, y0, x0 + w // 2, y0 + h // 2)) for x0 in (0, w // 2) for y0 in (0, h // 2)]
+    for quad in quads:
+        q = list(quad.resize((80, 45)).getdata())
+        if sum(1 for r, g, b in q if r + g + b < 8) / len(q) > 0.6:
+            print(f"  rejected: a quadrant is mostly black", file=sys.stderr)
+            failed = True
+            break
     if w < 1600 or h < 900:
         print(f"  rejected: too small", file=sys.stderr)
         failed = True

@@ -36,7 +36,7 @@ public class BuildersKitCapture : ModSystem
     private const int Margin = 3;
 
     // Share of the frame height above the ground line, which leaves only a few daylit tiles below it.
-    private const float GroundLine = 0.82f;
+    private const float GroundLine = 0.86f;
 
     private static readonly string[] ShotFiles =
     {
@@ -202,8 +202,16 @@ public class BuildersKitCapture : ModSystem
         // The game zooms about the screen centre, so the unzoomed view is centred on the focus.
         if (Staging)
         {
-            Main.GameZoomTarget = zoom;
             Main.screenPosition = (cameraFocus - new Vector2(Main.screenWidth, Main.screenHeight) / 2f).Floor();
+        }
+    }
+
+    public override void ModifyTransformMatrix(ref SpriteViewMatrix transform)
+    {
+        // Main.GameZoomTarget is clamped to 2x, so the capture zooms through the transform instead.
+        if (Staging)
+        {
+            transform.Zoom = new Vector2(zoom);
         }
     }
 
@@ -830,9 +838,7 @@ public class BuildersKitCapture : ModSystem
     /// <summary>Stands the player on the site and frames the shot so the ground sits low in the picture.</summary>
     private void Frame(Player player, float shotZoom, float playerOffset, float focusOffset)
     {
-        // The game clamps its zoom to 2x; the scenes are built large enough to fill the frame at that zoom.
-        zoom = Math.Min(shotZoom, 2f);
-        Main.GameZoomTarget = zoom;
+        zoom = shotZoom;
         player.position = new Vector2((baseX + playerOffset) * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
         player.fallStart = player.fallStart2 = (int)(player.position.Y / 16f);
