@@ -10,7 +10,7 @@ updates:
       actions:
         patterns: ["*"]
   - package-ecosystem: nuget
-    directory: /
+    directory: /tests
     schedule:
       interval: weekly
     cooldown:

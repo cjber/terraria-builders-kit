@@ -2,9 +2,10 @@ bin/
 obj/
 dist/
 .tml-save/
+.cache/
 *.tmod
 .vs/
 .idea/
 *.user
-.cache/
-tests/capture/LodebreakerCapture/Localization/
+.dotnet-home/
+tests/capture/BuildersKitCapture/Localization/

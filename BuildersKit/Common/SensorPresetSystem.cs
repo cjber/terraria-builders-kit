@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -68,16 +69,22 @@ public class SensorPresetSystem : ModSystem
         SensorRect area = SensorGeometry.SensorArea(kind, preset, tileX, tileY);
         Color color = kind == SensorGeometry.KindPlayerAbove ? new Color(255, 225, 120) : new Color(92, 196, 178);
         color.A = 200;
-        int left = (int)(area.X - Main.screenPosition.X);
-        int top = (int)(area.Y - Main.screenPosition.Y);
-        const int thickness = 2;
+        Vector2 screenCenter = new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
+        Vector2 viewCenterWorld = Main.screenPosition + screenCenter;
+        Vector2 zoom = Main.GameViewMatrix.Zoom;
+        Vector2 topLeft = screenCenter + (new Vector2(area.X, area.Y) - viewCenterWorld) * zoom;
+        int left = (int)MathF.Round(topLeft.X);
+        int top = (int)MathF.Round(topLeft.Y);
+        int width = Math.Max(1, (int)MathF.Round(area.Width * zoom.X));
+        int height = Math.Max(1, (int)MathF.Round(area.Height * zoom.Y));
+        int thickness = Math.Max(1, (int)MathF.Round(2f * MathF.Min(zoom.X, zoom.Y)));
         Texture2D pixel = TextureAssets.MagicPixel.Value;
         SpriteBatch spriteBatch = Main.spriteBatch;
         spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer);
-        spriteBatch.Draw(pixel, new Rectangle(left, top, area.Width, thickness), color);
-        spriteBatch.Draw(pixel, new Rectangle(left, top + area.Height - thickness, area.Width, thickness), color);
-        spriteBatch.Draw(pixel, new Rectangle(left, top, thickness, area.Height), color);
-        spriteBatch.Draw(pixel, new Rectangle(left + area.Width - thickness, top, thickness, area.Height), color);
+        spriteBatch.Draw(pixel, new Rectangle(left, top, width, thickness), color);
+        spriteBatch.Draw(pixel, new Rectangle(left, top + height - thickness, width, thickness), color);
+        spriteBatch.Draw(pixel, new Rectangle(left, top, thickness, height), color);
+        spriteBatch.Draw(pixel, new Rectangle(left + width - thickness, top, thickness, height), color);
         spriteBatch.End();
     }
 

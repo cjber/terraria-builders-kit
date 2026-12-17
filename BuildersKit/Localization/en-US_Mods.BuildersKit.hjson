@@ -46,17 +46,9 @@ Items: {
 }
 
 Tiles: {
-	PlayerNearSensorTile: {
-		MapEntry: Player Near Logic Sensor
-	}
-
-	LightningRodTile: {
-		MapEntry: Lightning Rod
-	}
-
-	GhostBlock: {
-		MapEntry: Ghost Block
-	}
+	PlayerNearSensorTile.MapEntry: Player Near Logic Sensor
+	LightningRodTile.MapEntry: Lightning Rod
+	GhostBlock.MapEntry: Ghost Block
 }
 
 Messages: {
@@ -64,15 +56,8 @@ Messages: {
 	PlayerNearArea: Player Near sensor area: {0} tiles
 }
 
-RecipeGroups: {
-	AnyCopperBar: Any Copper or Tin Bar
-}
-
-Projectiles: {
-	LightningBoltProjectile: {
-		DisplayName: Lightning Bolt
-	}
-}
+RecipeGroups.AnyCopperBar: Any Copper or Tin Bar
+Projectiles.LightningBoltProjectile.DisplayName: Lightning Bolt
 
 Configs: {
 	BuildersKitConfig: {

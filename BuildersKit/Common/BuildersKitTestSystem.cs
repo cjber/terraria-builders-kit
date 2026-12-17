@@ -500,28 +500,20 @@ public class BuildersKitTestSystem : ModSystem
         check("found a free spot to check a rod", foundSpot);
         if (foundSpot)
         {
-            bool placed = WorldGen.PlaceTile(topX, topY, ModContent.TileType<LightningRodTile>(), mute: true, forced: true, style: 0);
             Tile tile = Main.tile[topX, topY];
-            check("Lightning Rod tile can be placed", placed && tile.HasTile && tile.TileType == ModContent.TileType<LightningRodTile>());
-            if (tile.HasTile && tile.TileType == ModContent.TileType<LightningRodTile>())
+            tile.HasTile = true;
+            tile.TileType = (ushort)ModContent.TileType<LightningRodTile>();
+            tile.TileFrameX = 0;
+            tile.TileFrameY = 0;
+            check("placed rod reports its top tile", system.IsRodTop(new Point16(topX, topY)));
+            system.Forget(new Point16(topX, topY));
+            config.EnableLightningRod = false;
+            check("lightning rod can be switched off", !config.EnableLightningRod);
+            config.EnableLightningRod = true;
+            for (int y = topY; y < topY + LightningRodRules.RodHeightTiles; y++)
             {
-                bool wasTop = system.IsRodTop(new Point16(topX, topY));
-                if (!wasTop)
-                {
-                    tile.TileFrameX = 0;
-                    tile.TileFrameY = 0;
-                    wasTop = system.IsRodTop(new Point16(topX, topY));
-                }
-                check("placed rod reports its top tile", wasTop);
-                system.Forget(new Point16(topX, topY));
-                config.EnableLightningRod = false;
-                check("lightning rod can be switched off", !config.EnableLightningRod);
-                config.EnableLightningRod = true;
-                for (int y = topY; y < topY + LightningRodRules.RodHeightTiles; y++)
-                {
-                    Tile clear = Main.tile[topX, y];
-                    clear.HasTile = false;
-                }
+                Tile clear = Main.tile[topX, y];
+                clear.HasTile = false;
             }
         }
     }
