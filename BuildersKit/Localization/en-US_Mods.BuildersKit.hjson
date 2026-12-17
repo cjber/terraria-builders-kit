@@ -1,0 +1,184 @@
+Items: {
+	ActivationPaint: {
+		DisplayName: Activation Paint
+		Tooltip: Paint that makes active blocks look inactive and inactive blocks look active without changing whether they are solid
+	}
+
+	ActivationPaintbrush: {
+		DisplayName: Activation Paintbrush
+		Tooltip: Left click a block with Activation Paint in your inventory to flip its look\nRight click a painted block to scrape the paint off
+	}
+
+	PlayerNearSensorItem: {
+		DisplayName: Player Near Logic Sensor
+		Tooltip: Detects players in a square area around itself\nHammer it to cycle the area, or hold Shift to cycle back\nHover with a hammer selected to preview the area
+	}
+
+	LightningRod: {
+		DisplayName: Lightning Rod
+		Tooltip: Attracts lightning strikes in storms when placed under open sky. Wire it to call down a strike on demand
+	}
+
+	GhostBlockWand: {
+		DisplayName: Ghost Block Wand
+		Tooltip:
+			'''
+			Turns solid blocks around the cursor into passable ghost blocks
+			Right click restores ghost blocks in the radius early
+			Clentaminator spray still purifies ghosted blocks
+			Ghosted blocks restore purified when the timer ends, leaving no holes
+			'''
+		Stats: Duration {0}s, radius {1} tiles, reach {2} tiles
+		Active: Ghosted blocks: {0}, next restore in {1}
+	}
+
+	Lodebreaker: {
+		DisplayName: Lodebreaker
+
+		Tooltip: {
+			0: Automatically mines ore blocks around you while held
+			1: Still works as a normal pickaxe
+		}
+
+		TooltipActive: Mining ore within {0} tiles at {1} blocks per second
+		TooltipOff: Automatic mining is off in Builder's Kit settings
+	}
+}
+
+Tiles: {
+	PlayerNearSensorTile.MapEntry: Player Near Logic Sensor
+	LightningRodTile.MapEntry: Lightning Rod
+	GhostBlock.MapEntry: Ghost Block
+}
+
+Messages: {
+	PlayerAboveArea: Player Above sensor area: {0} tiles
+	PlayerNearArea: Player Near sensor area: {0} tiles
+}
+
+RecipeGroups.AnyCopperBar: Any Copper or Tin Bar
+Projectiles.LightningBoltProjectile.DisplayName: Lightning Bolt
+
+Configs: {
+	BuildersKitConfig: {
+		DisplayName: Builder's Kit Settings
+
+		Headers: {
+			ActivationPaint: Activation Paint
+			Sensors: Logic Sensors
+			LightningRod: Lightning Rod
+			GhostBlockWand: Ghost Block Wand
+			Lodebreaker: Lodebreaker
+		}
+
+		EnableActivationPaint: {
+			Label: Enable Activation Paint
+			Tooltip: Allow Activation Paint and the Activation Paintbrush to flip how blocks look. Painted blocks still save and clear when destroyed while this is off.
+		}
+
+		EnableSensorResize: {
+			Label: Enable logic sensors
+			Tooltip: Allow hammering sensors to change their detection area and letting the Player Near Logic Sensor detect players.
+		}
+
+		ShowAreaMessages: {
+			Label: Show area messages
+			Tooltip: Show a chat message with the new area each time you hammer a sensor.
+		}
+
+		ShowAreaPreview: {
+			Label: Show area preview
+			Tooltip: Outline the detection area while hovering a sensor with a hammer selected.
+		}
+
+		EnableLightningRod: {
+			Label: Enable Lightning Rod
+			Tooltip: Allow the Lightning Rod to catch natural lightning and fire when wired.
+		}
+
+		AttractNaturalLightning: {
+			Label: Attract natural lightning
+			Tooltip: During storms, nearby lightning strikes hit a placed rod with open sky above it and discharge around it
+		}
+
+		WireTriggersStrike: {
+			Label: Wire triggers a strike
+			Tooltip: A wire signal sent to a rod calls down a lightning strike
+		}
+
+		StrikeDamage: {
+			Label: Strike damage
+			Tooltip: Maximum damage to enemies at the center of a strike; damage falls to half at the edge
+		}
+
+		StrikeRadiusTiles: {
+			Label: Strike radius (tiles)
+			Tooltip: Enemies within this distance of a rod take lightning damage
+		}
+
+		CooldownTicks: {
+			Label: Cooldown (ticks)
+			Tooltip: Minimum ticks between strikes on the same rod (60 ticks is one second)
+		}
+
+		AttractRangeTiles: {
+			Label: Attraction range (tiles)
+			Tooltip: Natural lightning hits the nearest rod within this distance of a player
+		}
+
+		StrikeKnockback: {
+			Label: Strike knockback
+			Tooltip: Knockback applied to enemies hit by a strike
+		}
+
+		ElectrifiedSeconds: {
+			Label: Electrified duration (seconds)
+			Tooltip: Seconds enemies stay Electrified after a strike; 0 turns it off
+		}
+
+		EnableGhostBlockWand: {
+			Label: Enable Ghost Block Wand
+			Tooltip: Allow the Ghost Block Wand to turn blocks into ghost blocks. Existing ghost blocks still restore when this is off.
+		}
+
+		DurationSeconds: {
+			Label: Ghost duration (seconds)
+			Tooltip: How long ghost blocks stay passable before they restore. Default is 180 seconds
+		}
+
+		RadiusTiles: {
+			Label: Ghost radius (tiles)
+			Tooltip: Radius around the cursor where solid blocks become ghost blocks. Default is 6 tiles
+		}
+
+		MaxRangeTiles: {
+			Label: Wand reach (tiles)
+			Tooltip: How far from the player the cursor target can be. Default is 30 tiles
+		}
+
+		EnableLodebreaker: {
+			Label: Enable Lodebreaker
+			Tooltip: Allow the Lodebreaker to mine nearby ore automatically while held. It still works as a normal pickaxe while this is off.
+		}
+
+		AutoMine: {
+			Label: Automatic mining
+			Tooltip: Mine nearby ore blocks while you hold the Lodebreaker
+		}
+
+		Radius: {
+			Label: Excavation radius (tiles)
+			Tooltip: How far from you the tool looks for ore blocks to mine
+		}
+
+		BlocksPerSecond: {
+			Label: Blocks mined per second
+			Tooltip: How quickly the tool mines the ore blocks it finds
+		}
+
+		MineActuated: {
+			Label: Mine actuated ore
+			Tooltip: Also mine ore blocks that are actuated; off leaves wired builds alone
+		}
+	}
+}

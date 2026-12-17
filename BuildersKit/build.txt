@@ -1,0 +1,4 @@
+author = cjber
+version = 1.0.0
+displayName = Builder's Kit
+homepage = https://github.com/cjber/terraria-builders-kit

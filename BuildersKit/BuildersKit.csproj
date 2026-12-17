@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(TmlDir)/tMLMod.targets" />
+  <PropertyGroup>
+    <AssemblyName>BuildersKit</AssemblyName>
+    <RootNamespace>BuildersKit</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

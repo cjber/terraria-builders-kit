@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="capture/**" />
+    <Compile Include="../BuildersKit/Common/AppearanceTint.cs" Link="AppearanceTint.cs" />
+    <Compile Include="../BuildersKit/Common/PaintBalance.cs" Link="PaintBalance.cs" />
+    <Compile Include="../BuildersKit/Common/PaintMap.cs" Link="PaintMap.cs" />
+    <Compile Include="../BuildersKit/Common/PaintRules.cs" Link="PaintRules.cs" />
+    <Compile Include="../BuildersKit/Common/SensorGeometry.cs" Link="SensorGeometry.cs" />
+    <Compile Include="../BuildersKit/Common/LightningRodRules.cs" Link="LightningRodRules.cs" />
+    <Compile Include="../BuildersKit/Common/TileCircle.cs" Link="TileCircle.cs" />
+    <Compile Include="../BuildersKit/Common/GhostLogic.cs" Link="GhostLogic.cs" />
+    <Compile Include="../BuildersKit/Common/OreExcavation.cs" Link="OreExcavation.cs" />
+  </ItemGroup>
+</Project>
