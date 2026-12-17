@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <TmlDir Condition="'$(TmlDir)' == ''">$(HOME)/.local/share/Steam/steamapps/common/tModLoader</TmlDir>
+  </PropertyGroup>
+</Project>

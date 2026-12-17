@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+.tml-save/
+*.tmod
+.vs/
+.idea/
+*.user
+.cache/
+tests/capture/LodebreakerCapture/Localization/
