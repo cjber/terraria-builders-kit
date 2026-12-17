@@ -152,7 +152,7 @@ cp tests/capture/capture-config.json "$save/config.json"
 clientlog=$save/client.log
 export CAPTURE_SAVE="$save" CAPTURE_TML="$tml" CAPTURE_WORLD="BuildersKitCapture"
 export BUILDERS_KIT_CAPTURE=1 BUILDERS_KIT_CAPTURE_DIR="$out" BUILDERS_KIT_CAPTURE_ASSETS_DIR="$assets"
-setsid xvfb-run -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
+setsid xvfb-run -a -n $((300 + RANDOM % 600)) -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
   export HOME="$CAPTURE_SAVE/home"
   export XDG_DATA_HOME="$CAPTURE_SAVE/home/.local/share"
   export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
@@ -177,7 +177,7 @@ while (( $(date +%s) < deadline )); do
   if grep -q 'BUILDERS_KIT_CAPTURE FAIL' "$clientlog" 2>/dev/null; then
     break
   fi
-  if grep -q 'Please ensure Steam is logged in and running\|Fatal Error' "$clientlog" 2>/dev/null; then
+  if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device' "$clientlog" 2>/dev/null; then
     break
   fi
   if ! kill -0 "$client_pid" 2>/dev/null; then
