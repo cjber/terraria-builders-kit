@@ -98,18 +98,15 @@ cleanup() {
   if (( started_steam )); then
     DISPLAY=":$steam_display" steam -shutdown >/dev/null 2>&1 || true
     sleep 4
-    mapfile -t ours < <(ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }')
-    for pid in "${ours[@]}"; do
-      if ! grep -qx "$pid" "$steam_pids_before" 2>/dev/null; then
-        kill "$pid" 2>/dev/null || true
-      fi
-    done
-    sleep 2
-    for pid in "${ours[@]}"; do
-      if ! grep -qx "$pid" "$steam_pids_before" 2>/dev/null; then
-        kill -9 "$pid" 2>/dev/null || true
-      fi
-    done
+    # Only the Steam on this script's own display: one opened elsewhere meanwhile stays up.
+    mapfile -t ours < <(for pid in $(ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }'); do
+      tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | grep -qx "DISPLAY=:$steam_display" && echo "$pid"
+    done)
+    if (( ${#ours[@]} )); then
+      kill "${ours[@]}" 2>/dev/null
+      sleep 2
+      kill -9 "${ours[@]}" 2>/dev/null
+    fi
     if [[ -n ${steam_xvfb_pid:-} ]] && kill -0 "$steam_xvfb_pid" 2>/dev/null; then
       kill "$steam_xvfb_pid" 2>/dev/null || true
       wait "$steam_xvfb_pid" 2>/dev/null || true
@@ -178,7 +175,7 @@ while (( $(date +%s) < deadline )); do
   if grep -q 'BUILDERS_KIT_CAPTURE FAIL' "$clientlog" 2>/dev/null; then
     break
   fi
-  if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|offscreen' "$clientlog" 2>/dev/null; then
+  if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|Video Diver: offscreen' "$clientlog" 2>/dev/null; then
     break
   fi
   if ! kill -0 "$client_pid" 2>/dev/null; then
