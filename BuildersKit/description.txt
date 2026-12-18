@@ -1,1 +1,1 @@
-Five building and wiring tools in one mod: Activation Paint, resizable logic sensors, a Lightning Rod, the Ghost Block Wand and the Lodebreaker auto-mining pickaxe. Each feature can be switched off in its own config section.
+Six building and wiring tools in one mod: Activation Paint, resizable logic sensors, a Creature Logic Sensor, a Lightning Rod, the Ghost Block Wand and the Lodebreaker auto-mining pickaxe. Each feature can be switched off in its own config section.
