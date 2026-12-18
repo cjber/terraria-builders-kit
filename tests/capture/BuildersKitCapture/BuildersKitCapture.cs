@@ -47,8 +47,7 @@ public class BuildersKitCapture : ModSystem
         "lodebreaker.png",
     };
 
-    // The shots one launch takes, as indexes into ShotFiles: the gallery by default, or the names listed in
-    // BUILDERS_KIT_CAPTURE_ONLY (comma separated, without .png) when trying lead candidates.
+    // The shots one launch takes, as indexes into ShotFiles.
     private int[] order = { 0, 1, 2, 3, 4 };
 
     private readonly List<TilePos> normalOres = new();
@@ -121,24 +120,12 @@ public class BuildersKitCapture : ModSystem
     private int snapBottom;
 
 
-    private static void SetRedWire(int x, int y)
-    {
-        Tile tile = Main.tile[x, y];
-        tile.RedWire = true;
-    }
-
     public override void Load()
     {
         active = Environment.GetEnvironmentVariable("BUILDERS_KIT_CAPTURE") == "1";
         if (!active)
         {
             return;
-        }
-        string only = Environment.GetEnvironmentVariable("BUILDERS_KIT_CAPTURE_ONLY") ?? "";
-        if (only.Length > 0)
-        {
-            string[] names = only.Split(',');
-            order = Enumerable.Range(0, ShotFiles.Length).Where(i => Array.IndexOf(names, ShotFiles[i].Replace(".png", "")) >= 0).ToArray();
         }
         captureDir = Environment.GetEnvironmentVariable("BUILDERS_KIT_CAPTURE_DIR");
         if (string.IsNullOrEmpty(captureDir))
@@ -450,7 +437,7 @@ public class BuildersKitCapture : ModSystem
 
         Player player = Main.LocalPlayer;
         ClearPlayer(player);
-        PreparePlayer(player, index);
+        PreparePlayer(player);
 
         switch (index)
         {
@@ -579,7 +566,7 @@ public class BuildersKitCapture : ModSystem
         }
         for (int i = 0; i < Main.npc.Length; i++)
         {
-            if (Main.npc[i].active && i != enemyIndex)
+            if (Main.npc[i].active && !(shotIndex == 2 && i == enemyIndex))
             {
                 Main.npc[i].active = false;
             }
@@ -1066,23 +1053,10 @@ public class BuildersKitCapture : ModSystem
             (TileID.Torches, 8, groundY - 3),
             (TileID.WorkBenches, 10, groundY - 1));
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
-        // A slime hangs inside the sensor's yellow box, so the box shows what it detects.
-        enemyHome = new Vector2(aboveX * 16f + 8f - 16f, (groundY - 5) * 16f);
-        int slime = NPC.NewNPC(new EntitySource_WorldEvent(), (int)enemyHome.X, (int)enemyHome.Y, NPCID.BlueSlime);
-        if (slime >= 0 && slime < Main.npc.Length)
-        {
-            NPC npc = Main.npc[slime];
-            npc.position = enemyHome;
-            npc.velocity = Vector2.Zero;
-            npc.noGravity = true;
-            npc.friendly = true;
-            npc.dontTakeDamage = true;
-            enemyIndex = slime;
-        }
         Hold(player, ItemID.IronHammer);
         swing = true;
         lightGround = true;
-        Frame(player, 4f, 4f, 0f);
+        Frame(player, 4f, -4f, 0f);
         aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
 
@@ -1110,11 +1084,6 @@ public class BuildersKitCapture : ModSystem
             tile.HasActuator = false;
             tile.IsActuated = false;
             tile.RedWire = false;
-        }
-        SetRedWire(rodX, rodTopY + 3);
-        for (int x = baseX - 8; x < rodX; x++)
-        {
-            SetRedWire(x, TopSolidY(x));
         }
         WorldGen.RangeFrame(baseX - Build, groundY - 12, baseX + Build, groundY + 1);
 
@@ -1146,7 +1115,7 @@ public class BuildersKitCapture : ModSystem
     private void StageGhost(Player player)
     {
         const int wallHeight = 11;
-        SetConfig("RadiusTiles", 3);
+        SetConfig("RadiusTiles", 5);
         for (int x = baseX - 2; x <= baseX + 1; x++)
         {
             for (int y = groundY - wallHeight; y < groundY; y++)
@@ -1154,25 +1123,16 @@ public class BuildersKitCapture : ModSystem
                 SetTile(x, y, TileID.RedBrick);
             }
         }
-        // Platforms are never ghosted, so the player keeps a floor to walk on inside the ghost part.
-        for (int x = baseX - 2; x <= baseX + 1; x++)
-        {
-            for (int y = groundY; y <= groundY + 6; y++)
-            {
-                SetTile(x, y, y == groundY ? TileID.Grass : TileID.Dirt);
-            }
-        }
-        FrameArea(baseX - Build, groundY - wallHeight - 2, baseX + Build, groundY);
         Place(TileID.Bookcases, -9, groundY - 1);
         Place(TileID.Tables, -6, groundY - 1);
         Place(TileID.Lamps, -4, groundY - 1);
         Place(TileID.Lamps, 5, groundY - 1);
         Place(TileID.Tables, 7, groundY - 1);
 
-        // The pulse is centred above the floor row so the ground under the player stays solid.
+        // The circle covers every wall row the player overlaps, and reaches the ground too.
         object ghostSystem = GetSystem("BuildersKit.Common.GhostBlockSystem");
-        Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 5);
-        // Ghost tiles are not solid: put the ground under the column back so the player keeps a floor.
+        Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 4);
+        // Ghost tiles are not solid, so the ground under the column is laid again to keep the player's floor.
         for (int x = baseX - 2; x <= baseX + 1; x++)
         {
             for (int y = groundY; y <= groundY + 6; y++)
@@ -1180,6 +1140,7 @@ public class BuildersKitCapture : ModSystem
                 SetTile(x, y, y == groundY ? TileID.Grass : TileID.Dirt);
             }
         }
+        FrameArea(baseX - Build, groundY - wallHeight - 2, baseX + Build, groundY + 6);
         lightGround = true;
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ghostWandItemType);
@@ -1306,12 +1267,7 @@ public class BuildersKitCapture : ModSystem
             PlayerInput.MouseX = Main.mouseX;
             PlayerInput.MouseY = Main.mouseY;
         }
-        if (shotIndex == 3)
-        {
-            player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
-            player.velocity = Vector2.Zero;
-        }
-        if (enemyIndex >= 0 && enemyIndex < Main.npc.Length)
+        if (shotIndex == 2 && enemyIndex >= 0 && enemyIndex < Main.npc.Length)
         {
             NPC npc = Main.npc[enemyIndex];
             if (npc.active)
@@ -1352,7 +1308,7 @@ public class BuildersKitCapture : ModSystem
         player.direction = 1;
     }
 
-    private void PreparePlayer(Player player, int index)
+    private void PreparePlayer(Player player)
     {
         player.armor[3].SetDefaults(ItemID.HermesBoots);
         player.selectedItem = 0;

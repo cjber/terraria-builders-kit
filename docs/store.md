@@ -16,7 +16,7 @@ Hammer a Player Above Logic Sensor to cycle eight areas from the vanilla 5x10 th
 
 Craft a Player Near Logic Sensor from one Player Above Logic Sensor and 5 Wire at a Tinkerer's Workbench. It detects players in a centred square from 1x1 up to 9x9 and cycles through 1x1, 3x3, 5x5, 7x7 and 9x9. Both sensors pulse wire on state changes and when removed while active, save presets with the world and sync hammer changes in multiplayer. Turn the area chat messages and the area outline off in the config.
 
-![A Player Above sensor with its detection area outlined, and a Player Near sensor beside the player](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/logic-sensors.png)
+![The player standing in the outlined detection area of a Player Above sensor, with a Player Near sensor to the right](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/logic-sensors.png)
 
 ## Lightning Rod
 
@@ -32,13 +32,13 @@ Craft a Ghost Block Wand at a Work Bench with 12 Stone Blocks, 5 Cobwebs and 1 F
 
 Ghost blocks do not collide or block light, keep their paint and coating, and cannot be mined, exploded or dropped by accident. A block that would restore inside a player or town NPC waits until they move clear. Clentaminator spray and other biome conversions still work: the stored block converts and restores as the converted block when the timer ends. The tooltip shows the settings in use, how many ghost blocks are active and when the next one restores.
 
-![A brick wall turned into see-through ghost blocks the player can walk through](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/ghost-block-wand.png)
+![A brick wall with a see-through section of ghost blocks the player stands inside](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/ghost-block-wand.png)
 
 ## Lodebreaker
 
 Craft a Lodebreaker at a Mythril or Orichalcum Anvil from 12 Hallowed Bars and 10 Amethyst. This pickaxe has 200 pickaxe power, 40 melee damage and +2 tile range. Hold it and it mines ore around you, nearest first, at the configured rate. It targets any tile flagged as ore, including modded ores, skips ore above its pickaxe power, and leaves actuated ore alone by default so wired builds stay intact. It still works as a normal pickaxe when swung.
 
-![Copper and iron ore mined out around the player, with actuated gold and silver ore left in place](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lodebreaker.png)
+![Copper and iron ore breaking apart on one side of the player, with actuated gold and silver ore on the other side left in place](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/lodebreaker.png)
 
 Settings cover automatic mining, excavation radius from 3 to 16 tiles, blocks mined per second from 1 to 20, and actuated ore. The item tooltip shows the current radius and rate.
 

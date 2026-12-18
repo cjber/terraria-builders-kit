@@ -18,7 +18,7 @@
     {
       "file": "docs/screenshots/logic-sensors.png",
       "title": "Logic sensors",
-      "description": "A Player Above sensor with its detection area outlined, and a Player Near sensor beside the player."
+      "description": "The player standing in the outlined detection area of a Player Above sensor, with a Player Near sensor to the right."
     },
     {
       "file": "docs/screenshots/lightning-rod.png",
@@ -28,12 +28,12 @@
     {
       "file": "docs/screenshots/ghost-block-wand.png",
       "title": "Ghost Block Wand",
-      "description": "A brick wall turned into see-through ghost blocks the player can walk through."
+      "description": "A brick wall with a see-through section of ghost blocks the player stands inside."
     },
     {
       "file": "docs/screenshots/lodebreaker.png",
       "title": "Lodebreaker",
-      "description": "Copper and iron ore mined out around the player, with actuated gold and silver ore left in place."
+      "description": "Copper and iron ore breaking apart on one side of the player, with actuated gold and silver ore on the other side left in place."
     }
   ]
 }

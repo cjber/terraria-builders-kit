@@ -36,9 +36,9 @@ Hammer a Player Above Logic Sensor to cycle eight areas: 5x10 (vanilla default),
 
 Craft a Player Near Logic Sensor from one Player Above Logic Sensor and 5 Wire at a Tinkerer's Workbench. It detects players in a square centred on itself and cycles through 1x1, 3x3, 5x5, 7x7 and 9x9 areas. Wire either sensor to send a pulse when a player enters or leaves its area, and once when it is removed while active. Use a pickaxe to pick either sensor up.
 
-![A Player Above sensor with its detection area outlined, and a Player Near sensor beside the player](docs/screenshots/logic-sensors.png)
+![The player standing in the outlined detection area of a Player Above sensor, with a Player Near sensor to the right](docs/screenshots/logic-sensors.png)
 
-The Player Above sensor with its area outlined, and the Player Near sensor set to 5x5.
+The Player Above sensor with its area outlined around the player, and a Player Near sensor to the right.
 
 Turn area chat messages or the area outline off in the Logic Sensors section of the config.
 
@@ -62,9 +62,9 @@ Ghost blocks keep their original texture at half opacity with a pale blue tint, 
 
 Clentaminator spray and other biome conversions still work on ghost blocks. The stored block converts and stays ghosted until the timer ends, then restores as the converted block instead of leaving a hole.
 
-![A brick wall turned into see-through ghost blocks the player can walk through](docs/screenshots/ghost-block-wand.png)
+![A brick wall with a see-through section of ghost blocks the player stands inside](docs/screenshots/ghost-block-wand.png)
 
-A brick wall ghosted with the wand. The player stands inside the passable blocks, which keep their original textures.
+A brick wall ghosted with the wand. The player stands inside the lower, see-through section, whose blocks keep their original textures.
 
 The wand tooltip shows the current duration, radius and reach, and, while ghost blocks exist, how many there are and when the next one restores. Turn the wand on or off and change duration, radius and reach in the Ghost Block Wand section of the config. Existing ghost blocks still restore when the wand is switched off.
 
@@ -74,9 +74,9 @@ Craft a Lodebreaker at a Mythril or Orichalcum Anvil from 12 Hallowed Bars and 1
 
 While held, the Lodebreaker finds ore in a circular radius around you and mines it nearest first at the configured rate. It targets any tile flagged as ore, including modded ores, and skips ore that needs more pickaxe power than it has. Actuated ore is left alone by default so wired builds stay intact; turn on Mine actuated ore to include it. Ore beyond the radius is left untouched. The item tooltip shows the current radius and rate, or says that automatic mining is off.
 
-![Copper and iron ore mined out around the player, with actuated gold and silver ore left in place](docs/screenshots/lodebreaker.png)
+![Copper and iron ore breaking apart on one side of the player, with actuated gold and silver ore on the other side left in place](docs/screenshots/lodebreaker.png)
 
-The Lodebreaker mined out the copper and iron seam while leaving the actuated gold and silver ore in place.
+The Lodebreaker breaking up the copper and iron seam on the left while the actuated gold and silver ore on the right stays in place.
 
 Turn the Lodebreaker on or off, disable automatic mining, and set radius, rate and actuated ore in the Lodebreaker section of the config.
 
