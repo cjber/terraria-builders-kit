@@ -60,6 +60,7 @@ public class BuildersKitCapture : ModSystem
     private int shotIndex = -1;
     private int savedCount;
     private float walkX = float.NaN;
+    private float walkY;
     private int phase;
     private int timer;
     private bool waitingForSave;
@@ -258,7 +259,7 @@ public class BuildersKitCapture : ModSystem
             {
                 for (int y = groundY - 15; y <= groundY + 1; y += 2)
                 {
-                    Lighting.AddLight(x, y, 0.8f, 0.7f, 0.55f);
+                    Lighting.AddLight(x, y, 1f, 0.9f, 0.7f);
                 }
             }
         }
@@ -287,6 +288,8 @@ public class BuildersKitCapture : ModSystem
         {
             // Walk on the spot so the frame catches the player mid-stride, half way into the ghost wall.
             player.position.X = walkX;
+            player.position.Y = walkY;
+            player.velocity.Y = 0f;
             player.velocity.X = 2.5f;
             player.direction = 1;
         }
@@ -349,9 +352,10 @@ public class BuildersKitCapture : ModSystem
         }
         int left = CountOre(normalOres);
         int kept = CountKeptOre(keptOres);
-        if (left <= 2)
+        // Catch the seam part way through, with ore still standing and fragments in the air.
+        if (left <= Math.Max(3, normalOres.Count / 3))
         {
-            if (timer >= 40)
+            if (timer >= 3)
             {
                 RequestSave();
             }
@@ -1137,6 +1141,14 @@ public class BuildersKitCapture : ModSystem
                 SetTile(x, y, TileID.RedBrick);
             }
         }
+        // Platforms are never ghosted, so the player keeps a floor to walk on inside the ghost part.
+        for (int x = baseX - 2; x <= baseX + 1; x++)
+        {
+            for (int y = groundY; y <= groundY + 6; y++)
+            {
+                SetTile(x, y, y == groundY ? TileID.Grass : TileID.Dirt);
+            }
+        }
         FrameArea(baseX - Build, groundY - wallHeight - 2, baseX + Build, groundY);
         Place(TileID.Bookcases, -9, groundY - 1);
         Place(TileID.Tables, -6, groundY - 1);
@@ -1152,6 +1164,7 @@ public class BuildersKitCapture : ModSystem
         Hold(player, ghostWandItemType);
         Frame(player, 3.5f, 0f, 0f);
         walkX = player.position.X;
+        walkY = groundY * 16f - player.height;
     }
 
     /// <summary>A lit cave with two ore mounds: copper and iron the tool mines out, and actuated gold and silver it leaves.</summary>
@@ -1159,12 +1172,12 @@ public class BuildersKitCapture : ModSystem
     {
         SetConfig("Radius", 14);
         const int reach = 17;
-        const int mound = 7;
+        const int mound = 8;
         for (int x = baseX - reach; x <= baseX + reach; x++)
         {
             for (int y = groundY - 17; y <= groundY + 2; y++)
             {
-                bool rock = y >= groundY || y <= groundY - 15 || Math.Abs(x - baseX) >= reach - 1;
+                bool rock = y >= groundY || y <= groundY - 12 || Math.Abs(x - baseX) >= reach - 1;
                 if (rock)
                 {
                     SetTile(x, y, TileID.Stone);
@@ -1173,14 +1186,14 @@ public class BuildersKitCapture : ModSystem
                 {
                     ClearTile(x, y);
                 }
-                Main.tile[x, y].WallType = WallID.Stone;
+                Main.tile[x, y].WallType = WallID.Dirt;
             }
         }
 
         // Each mound is a triangle of ore set in a stone fringe, so the tool has a clear seam to work through.
         for (int side = -1; side <= 1; side += 2)
         {
-            int centre = baseX + side * 8;
+            int centre = baseX + side * 6;
             for (int dx = -5; dx <= 5; dx++)
             {
                 int height = mound - Math.Abs(dx);
@@ -1212,7 +1225,7 @@ public class BuildersKitCapture : ModSystem
             }
         }
         FrameArea(baseX - reach, groundY - 17, baseX + reach, groundY + 2);
-        foreach (int offset in new[] { -13, -2, 3, 13 })
+        foreach (int offset in new[] { -11, -1, 1, 11 })
         {
             Place(TileID.Torches, offset, groundY - 1);
         }
@@ -1220,7 +1233,7 @@ public class BuildersKitCapture : ModSystem
         lightCave = true;
         Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
         Hold(player, lodebreakerItemType);
-        Frame(player, 3.4f, 0f, 0f);
+        Frame(player, 4f, 0f, 0f);
     }
 
     private void ApplyAmbientState()
