@@ -2,6 +2,7 @@
 # Rebuilds docs/screenshots from a fresh fixed-seed world with the mod and the test-only
 # capture helper loaded. Runs the tModLoader client on its own Xvfb display, never the user's.
 set -euo pipefail
+export SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null # every game, server and Steam started here stays silent
 cd "$(dirname "$0")/.."
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
@@ -19,9 +20,8 @@ export LD_LIBRARY_PATH="$tml/Libraries/Native/Linux${LD_LIBRARY_PATH:+:$LD_LIBRA
 real_home=$HOME
 save=$PWD/.tml-save/capture
 out=$PWD/.cache/capture-out
-assets=$PWD/.cache/capture-textures
-rm -rf "$save" "$out" "$assets"
-mkdir -p "$save/Mods" "$save/Worlds" "$save/home/.steam" "$out" "$assets"
+rm -rf "$save" "$out"
+mkdir -p "$save/Mods" "$save/Worlds" "$save/home/.steam" "$out"
 cp dist/terraria-builders-kit.tmod "$save/Mods/BuildersKit.tmod"
 dotnet build tests/capture/BuildersKitCapture/BuildersKitCapture.csproj \
   -p:TmlDir="$tml" "-p:ExtraBuildModFlags=-tmlsavedirectory $save"
@@ -32,11 +32,53 @@ fi
 printf '[\n  "BuildersKit",\n  "BuildersKitCapture"\n]\n' > "$save/Mods/enabled.json"
 ln -sfn "$real_home/.local/share/Steam/linux64" "$save/home/.steam/sdk64"
 
-# tModLoader's client needs a running Steam client. Start a temporary headless one on its own
-# Xvfb display when none is running, and stop only the processes started here.
+# Cleanup is defined first, so an interrupt or failure at any later step still stops what exists.
+gen_pid=
 steam_display=
 steam_xvfb_pid=
 started_steam=0
+fifo=$save/gen.stdin
+client_pid=
+cleanup() {
+  set +e
+  trap - EXIT
+  if [[ -n ${gen_pid:-} ]] && kill -0 "$gen_pid" 2>/dev/null; then
+    printf 'exit\n' >&3 2>/dev/null
+    sleep 1
+    kill "$gen_pid" 2>/dev/null
+    wait "$gen_pid" 2>/dev/null
+  fi
+  exec 3>&- 2>/dev/null
+  rm -f "$fifo"
+  if [[ -n $client_pid ]]; then
+    kill -- -"$client_pid" 2>/dev/null
+    kill "$client_pid" 2>/dev/null
+    wait "$client_pid" 2>/dev/null
+  fi
+  if (( started_steam )); then
+    DISPLAY=":$steam_display" steam -shutdown >/dev/null 2>&1 || true
+    sleep 4
+    # Only the Steam on this script's own display: one opened elsewhere meanwhile stays up.
+    mapfile -t ours < <(for pid in $(ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }'); do
+      tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | grep -qx "DISPLAY=:$steam_display" && echo "$pid"
+    done)
+    if (( ${#ours[@]} )); then
+      kill "${ours[@]}" 2>/dev/null
+      sleep 2
+      kill -9 "${ours[@]}" 2>/dev/null
+    fi
+    if [[ -n ${steam_xvfb_pid:-} ]] && kill -0 "$steam_xvfb_pid" 2>/dev/null; then
+      kill "$steam_xvfb_pid" 2>/dev/null || true
+      wait "$steam_xvfb_pid" 2>/dev/null || true
+    fi
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# tModLoader's client needs a running Steam client. Start a temporary headless one on its own
+# Xvfb display when none is running, and stop only the processes started here.
 steam_pids_before=$save/steam-pids-before.txt
 ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }' > "$steam_pids_before"
 if [[ ! -s $steam_pids_before ]]; then
@@ -72,52 +114,11 @@ if [[ ! -s $steam_pids_before ]]; then
 fi
 
 genlog=$save/gen.log
-fifo=$save/gen.stdin
 mkfifo "$fifo"
 exec 3<>"$fifo"
 port=$((20000 + (RANDOM % 20000)))
 
-client_pid=
-cleanup() {
-  set +e
-  trap - EXIT
-  if [[ -n ${gen_pid:-} ]] && kill -0 "$gen_pid" 2>/dev/null; then
-    printf 'exit\n' >&3 2>/dev/null
-    sleep 1
-    kill "$gen_pid" 2>/dev/null
-    wait "$gen_pid" 2>/dev/null
-  fi
-  exec 3>&- 2>/dev/null
-  rm -f "$fifo"
-  if [[ -n $client_pid ]]; then
-    kill -- -"$client_pid" 2>/dev/null
-    kill "$client_pid" 2>/dev/null
-    wait "$client_pid" 2>/dev/null
-  fi
-  if (( started_steam )); then
-    DISPLAY=":$steam_display" steam -shutdown >/dev/null 2>&1 || true
-    sleep 4
-    mapfile -t ours < <(ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }')
-    for pid in "${ours[@]}"; do
-      if ! grep -qx "$pid" "$steam_pids_before" 2>/dev/null; then
-        kill "$pid" 2>/dev/null || true
-      fi
-    done
-    sleep 2
-    for pid in "${ours[@]}"; do
-      if ! grep -qx "$pid" "$steam_pids_before" 2>/dev/null; then
-        kill -9 "$pid" 2>/dev/null || true
-      fi
-    done
-    if [[ -n ${steam_xvfb_pid:-} ]] && kill -0 "$steam_xvfb_pid" 2>/dev/null; then
-      kill "$steam_xvfb_pid" 2>/dev/null || true
-      wait "$steam_xvfb_pid" 2>/dev/null || true
-    fi
-  fi
-}
-trap cleanup EXIT INT TERM
-
-( cd "$tml" && exec env -u BUILDERS_KIT_CAPTURE -u BUILDERS_KIT_CAPTURE_DIR -u BUILDERS_KIT_CAPTURE_ASSETS_DIR dotnet "$tml/tModLoader.dll" \
+( cd "$tml" && exec env -u BUILDERS_KIT_CAPTURE -u BUILDERS_KIT_CAPTURE_DIR dotnet "$tml/tModLoader.dll" \
     -server -nosteam -tmlsavedirectory "$save" -modpath "$save/Mods" \
     -world "$save/Worlds/BuildersKitCapture.wld" -autocreate 1 -seed builders-kit-capture -worldname BuildersKitCapture -port "$port" ) \
   <&3 > "$genlog" 2>&1 &
@@ -151,8 +152,8 @@ cp tests/capture/capture-config.json "$save/config.json"
 
 clientlog=$save/client.log
 export CAPTURE_SAVE="$save" CAPTURE_TML="$tml" CAPTURE_WORLD="BuildersKitCapture"
-export BUILDERS_KIT_CAPTURE=1 BUILDERS_KIT_CAPTURE_DIR="$out" BUILDERS_KIT_CAPTURE_ASSETS_DIR="$assets"
-setsid xvfb-run -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
+export BUILDERS_KIT_CAPTURE=1 BUILDERS_KIT_CAPTURE_DIR="$out"
+setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
   export HOME="$CAPTURE_SAVE/home"
   export XDG_DATA_HOME="$CAPTURE_SAVE/home/.local/share"
   export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
@@ -177,7 +178,7 @@ while (( $(date +%s) < deadline )); do
   if grep -q 'BUILDERS_KIT_CAPTURE FAIL' "$clientlog" 2>/dev/null; then
     break
   fi
-  if grep -q 'Please ensure Steam is logged in and running\|Fatal Error' "$clientlog" 2>/dev/null; then
+  if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|Video Diver: offscreen' "$clientlog" 2>/dev/null; then
     break
   fi
   if ! kill -0 "$client_pid" 2>/dev/null; then
@@ -236,14 +237,21 @@ for name in names:
     pixels = list(im.resize((160, 90)).getdata())
     dark = sum(1 for r, g, b in pixels if (r + g + b) / 3.0 < 20) / len(pixels)
     print(f"{name}: {w}x{h} mean={mean:.1f} std={std:.1f} dark={dark:.2f}")
+    quads = [im.crop((x0, y0, x0 + w // 2, y0 + h // 2)) for x0 in (0, w // 2) for y0 in (0, h // 2)]
+    for quad in quads:
+        q = list(quad.resize((80, 45)).getdata())
+        if sum(1 for r, g, b in q if r + g + b < 8) / len(q) > 0.6:
+            print(f"  rejected: a quadrant is mostly black", file=sys.stderr)
+            failed = True
+            break
     if w < 1600 or h < 900:
         print(f"  rejected: too small", file=sys.stderr)
         failed = True
     if mean < 45.0 or std < 12.0:
         print(f"  rejected: dark or blank", file=sys.stderr)
         failed = True
-    if dark > 0.35:
-        print(f"  rejected: more than a third dark pixels ({dark:.2f})", file=sys.stderr)
+    if dark > 0.15:
+        print(f"  rejected: more than 15 percent dark pixels ({dark:.2f})", file=sys.stderr)
         failed = True
 if failed:
     sys.exit(1)

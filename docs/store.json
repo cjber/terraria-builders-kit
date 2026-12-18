@@ -1,6 +1,39 @@
 {
   "name": "Builder's Kit",
   "summary": "Five building and wiring tools in one Terraria mod: Activation Paint, resizable logic sensors, a Lightning Rod, the Ghost Block Wand and the Lodebreaker pickaxe.",
-  "categories": ["Tools", "Utility", "Gameplay"],
-  "game_versions": ["1.4.4"]
+  "categories": [
+    "Tools",
+    "Utility",
+    "Gameplay"
+  ],
+  "game_versions": [
+    "1.4.4"
+  ],
+  "gallery": [
+    {
+      "file": "docs/screenshots/activation-paint.png",
+      "title": "Activation Paint",
+      "description": "Painted gold bricks: on the active half they look dark, on the actuated half bright."
+    },
+    {
+      "file": "docs/screenshots/logic-sensors.png",
+      "title": "Logic sensors",
+      "description": "The player standing in the outlined detection area of a Player Above sensor, with a Player Near sensor to the right."
+    },
+    {
+      "file": "docs/screenshots/lightning-rod.png",
+      "title": "Lightning Rod",
+      "description": "A Lightning Rod striking a zombie in a thunderstorm."
+    },
+    {
+      "file": "docs/screenshots/ghost-block-wand.png",
+      "title": "Ghost Block Wand",
+      "description": "A brick wall with a see-through section of ghost blocks the player stands inside."
+    },
+    {
+      "file": "docs/screenshots/lodebreaker.png",
+      "title": "Lodebreaker",
+      "description": "Copper and iron ore breaking apart on one side of the player, with actuated gold and silver ore on the other side left in place."
+    }
+  ]
 }

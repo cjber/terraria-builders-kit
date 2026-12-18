@@ -10,6 +10,7 @@ using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.GameInput;
+using Terraria.Graphics;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
@@ -21,14 +22,21 @@ namespace BuildersKitCapture;
 public readonly record struct TilePos(int X, int Y);
 
 /// <summary>
-/// Test-only client screenshot helper for scripts/capture.sh. It stages five scenes in a fresh
-/// world, drives the real game, and saves the game backbuffer as PNGs. It only runs when
+/// Test-only client screenshot helper for scripts/capture.sh. It stages five scenes on a natural wooded
+/// site in a fresh world, drives the real game, and saves the game backbuffer as PNGs. It only runs when
 /// BUILDERS_KIT_CAPTURE=1 is set and is never included in the Builder's Kit mod package.
 /// </summary>
 public class BuildersKitCapture : ModSystem
 {
     private const string Prefix = "BUILDERS_KIT_CAPTURE";
     private const string CapturePlayerName = "Capture";
+
+    // Half the width of the flat, tree-free build area, and the tree-free margin around it.
+    private const int Build = 13;
+    private const int Margin = 3;
+
+    // Share of the frame height above the ground line, which leaves only a few daylit tiles below it.
+    private const float GroundLine = 0.83f;
 
     private static readonly string[] ShotFiles =
     {
@@ -39,6 +47,9 @@ public class BuildersKitCapture : ModSystem
         "lodebreaker.png",
     };
 
+    // The shots one launch takes, as indexes into ShotFiles.
+    private int[] order = { 0, 1, 2, 3, 4 };
+
     private readonly List<TilePos> normalOres = new();
     private readonly List<TilePos> keptOres = new();
 
@@ -47,6 +58,8 @@ public class BuildersKitCapture : ModSystem
     private string captureDir = "";
     private int shotIndex = -1;
     private int savedCount;
+    private float walkX = float.NaN;
+    private float walkY;
     private int phase;
     private int timer;
     private bool waitingForSave;
@@ -54,6 +67,10 @@ public class BuildersKitCapture : ModSystem
     private int baseX;
     private int groundY;
     private Vector2 cameraFocus;
+    private float zoom = 3f;
+    private bool swing;
+    private bool lightGround;
+    private bool lightCave;
     private bool hasCameraFocus;
     private int rodX;
     private int rodTopY;
@@ -62,15 +79,10 @@ public class BuildersKitCapture : ModSystem
     private bool hasNearSensor;
     private int enemyIndex = -1;
     private Vector2 enemyHome;
+    private Vector2 aimTile;
     private object config;
-    private Type activationPaintSystemType;
-    private Type ghostSystemType;
-    private Type sensorSystemType;
-    private Type lightningSystemType;
     private Type nearEntityType;
     private int activationPaintBrushType;
-    private int activationPaintType;
-    private int playerNearItemType;
     private int lightningRodItemType;
     private int ghostWandItemType;
     private int lodebreakerItemType;
@@ -96,6 +108,7 @@ public class BuildersKitCapture : ModSystem
         public bool YellowWire;
         public byte TileColor;
         public bool FullBright;
+        public bool WallFullBright;
         public bool Invisible;
         public byte BlockType;
     }
@@ -105,6 +118,7 @@ public class BuildersKitCapture : ModSystem
     private int snapRight;
     private int snapTop;
     private int snapBottom;
+
 
     public override void Load()
     {
@@ -171,24 +185,72 @@ public class BuildersKitCapture : ModSystem
         timer = 0;
         waitingForSave = false;
         hasCameraFocus = false;
-        baseX = Main.spawnTileX;
-        groundY = FindGroundY(baseX);
+        FindSite();
+        PrepareSite();
         TakeSnapshot();
         ResolveContent();
         Mod.Logger.Info($"{Prefix} base=({baseX},{groundY})");
     }
 
+    private bool Staging => active && !done && !Main.dedServ && !Main.gameMenu && hasCameraFocus;
+
     public override void ModifyScreenPosition()
     {
-        if (!active || done || Main.dedServ || Main.gameMenu || !hasCameraFocus)
+        // The game zooms about the screen centre, so the unzoomed view is centred on the focus.
+        if (Staging)
         {
-            return;
+            Main.screenPosition = (cameraFocus - new Vector2(Main.screenWidth, Main.screenHeight) / 2f).Floor();
         }
-        Main.screenPosition = cameraFocus - new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
+    }
+
+    public override void ModifyTransformMatrix(ref SpriteViewMatrix transform)
+    {
+        // Main.GameZoomTarget is clamped to 2x, so the capture zooms through the transform instead.
+        if (Staging)
+        {
+            transform.Zoom = new Vector2(zoom);
+        }
+    }
+
+    public override void PostUpdateInput()
+    {
+        // Hold the held item mid-swing so a player can see the tool in the character's hand.
+        if (Staging && swing)
+        {
+            Player player = Main.LocalPlayer;
+            int max = Math.Max(8, player.HeldItem.useAnimation);
+            player.itemAnimationMax = max;
+            player.itemAnimation = max / 2;
+            player.itemTime = 0;
+        }
     }
 
     public override void PostUpdateEverything()
     {
+        if (Staging && lightGround)
+        {
+            // Dirt under the floor and the shot's subject stay unlit in daylight otherwise.
+            for (int x = baseX - 14; x <= baseX + 14; x += 2)
+            {
+                for (int y = groundY; y <= groundY + 3; y++)
+                {
+                    Lighting.AddLight(x, y, 0.9f, 0.9f, 0.9f);
+                }
+            }
+        }
+
+        if (Staging && lightCave)
+        {
+            // A warm glow over the whole cave, standing in for the torch light a real cave would gather.
+            for (int x = baseX - 16; x <= baseX + 16; x += 2)
+            {
+                for (int y = groundY - 15; y <= groundY + 1; y += 2)
+                {
+                    Lighting.AddLight(x, y, 1f, 0.9f, 0.7f);
+                }
+            }
+        }
+
         if (!active || done || Main.dedServ || Main.gameMenu)
         {
             return;
@@ -200,15 +262,24 @@ public class BuildersKitCapture : ModSystem
         }
         if (shotIndex < 0)
         {
-            if (savedCount >= ShotFiles.Length)
+            if (savedCount >= order.Length)
             {
                 return;
             }
-            StartShot(savedCount);
+            StartShot(order[savedCount]);
             return;
         }
         ApplyAmbientState();
         ClearFrameClutter();
+        if (shotIndex == 3 && !float.IsNaN(walkX))
+        {
+            // Walk on the spot so the frame catches the player mid-stride, half way into the ghost wall.
+            player.position.X = walkX;
+            player.position.Y = walkY;
+            player.velocity.Y = 0f;
+            player.velocity.X = 2.5f;
+            player.direction = 1;
+        }
         timer++;
         switch (shotIndex)
         {
@@ -268,9 +339,10 @@ public class BuildersKitCapture : ModSystem
         }
         int left = CountOre(normalOres);
         int kept = CountKeptOre(keptOres);
-        if (left <= 2)
+        // Catch the seam part way through, with ore still standing and fragments in the air.
+        if (left <= Math.Max(3, normalOres.Count / 3))
         {
-            if (timer >= 40)
+            if (timer >= 3)
             {
                 RequestSave();
             }
@@ -278,14 +350,16 @@ public class BuildersKitCapture : ModSystem
         }
         if (timer > 1800)
         {
-            Fail($"lodebreaker scene timed out: normal left {left}, kept {kept}/{keptOres.Count}");
+            // Save the frame under a rejected name so it can be judged; the script then reports the shot missing.
+            Mod.Logger.Error($"{Prefix} lodebreaker scene timed out: normal left {left}, kept {kept}/{keptOres.Count}");
+            RequestSave("timeout-");
         }
     }
 
-    private void RequestSave()
+    private void RequestSave(string prefix = "")
     {
         waitingForSave = true;
-        pendingFile = ShotFiles[shotIndex];
+        pendingFile = prefix + ShotFiles[shotIndex];
     }
 
     private void OnPostDraw(GameTime gameTime)
@@ -310,7 +384,7 @@ public class BuildersKitCapture : ModSystem
         shotIndex = -1;
         phase = 0;
         timer = 0;
-        if (savedCount >= ShotFiles.Length)
+        if (savedCount >= order.Length)
         {
             done = true;
             Mod.Logger.Info($"{Prefix} DONE");
@@ -324,6 +398,9 @@ public class BuildersKitCapture : ModSystem
         phase = 0;
         timer = 0;
         waitingForSave = false;
+        swing = false;
+        lightGround = false;
+        lightCave = false;
         normalOres.Clear();
         keptOres.Clear();
         CleanupPreviousShot();
@@ -337,6 +414,8 @@ public class BuildersKitCapture : ModSystem
         }
         InGameNotificationsTracker.Clear();
         Main.playerInventory = false;
+        // F11 in the game: no cursor, hotbar, minimap, health bars or panels.
+        Main.hideUI = true;
         Main.HoverItem = new Item();
         Main.hoverItemName = "";
         Main.mouseText = false;
@@ -358,7 +437,7 @@ public class BuildersKitCapture : ModSystem
 
         Player player = Main.LocalPlayer;
         ClearPlayer(player);
-        PreparePlayer(player, index);
+        PreparePlayer(player);
 
         switch (index)
         {
@@ -428,6 +507,21 @@ public class BuildersKitCapture : ModSystem
                 Main.npc[i].active = false;
             }
         }
+        if (shotIndex != 2 && shotIndex != 4)
+        {
+            // Tile removal while staging leaves dust and gore piles that would sit in the frame.
+            for (int i = 0; i < Main.dust.Length; i++)
+            {
+                if (Main.dust[i].active && Main.dust[i].type != DustID.Ghost && Main.dust[i].type != DustID.Paint)
+                {
+                    Main.dust[i].active = false;
+                }
+            }
+            for (int i = 0; i < Main.gore.Length; i++)
+            {
+                Main.gore[i].active = false;
+            }
+        }
         for (int i = 0; i < Main.item.Length; i++)
         {
             if (Main.item[i].active)
@@ -451,15 +545,16 @@ public class BuildersKitCapture : ModSystem
     private void ClearFrameClutter()
     {
         InGameNotificationsTracker.Clear();
-        if (shotIndex != 1)
-        {
-            Main.chatMonitor.Clear();
-        }
+        Main.chatMonitor.Clear();
         if (shotIndex != 2)
         {
             for (int i = 0; i < Main.combatText.Length; i++)
             {
                 Main.combatText[i].active = false;
+            }
+            for (int i = 0; i < Main.popupText.Length; i++)
+            {
+                Main.popupText[i].active = false;
             }
         }
         for (int i = 0; i < Main.item.Length; i++)
@@ -471,31 +566,19 @@ public class BuildersKitCapture : ModSystem
         }
         for (int i = 0; i < Main.npc.Length; i++)
         {
-            if (!Main.npc[i].active)
+            if (Main.npc[i].active && !(shotIndex == 2 && i == enemyIndex))
             {
-                continue;
-            }
-            if (shotIndex == 2 && i == enemyIndex)
-            {
-                continue;
-            }
-            Main.npc[i].active = false;
-        }
-        if (shotIndex != 2)
-        {
-            for (int i = 0; i < Main.popupText.Length; i++)
-            {
-                Main.popupText[i].active = false;
+                Main.npc[i].active = false;
             }
         }
     }
 
     private void TakeSnapshot()
     {
-        snapLeft = Math.Max(1, baseX - 28);
-        snapRight = Math.Min(Main.maxTilesX - 2, baseX + 28);
-        snapTop = Math.Max(1, groundY - 30);
-        snapBottom = Math.Min(Main.maxTilesY - 2, groundY + 16);
+        snapLeft = Math.Max(1, baseX - Build - Margin - 2);
+        snapRight = Math.Min(Main.maxTilesX - 2, baseX + Build + Margin + 2);
+        snapTop = Math.Max(1, groundY - 36);
+        snapBottom = Math.Min(Main.maxTilesY - 2, groundY + 10);
         snapshot.Clear();
         for (int x = snapLeft; x <= snapRight; x++)
         {
@@ -521,6 +604,7 @@ public class BuildersKitCapture : ModSystem
                     YellowWire = tile.YellowWire,
                     TileColor = tile.TileColor,
                     FullBright = tile.IsTileFullbright,
+                    WallFullBright = tile.IsWallFullbright,
                     Invisible = tile.IsTileInvisible,
                     BlockType = (byte)tile.BlockType,
                 };
@@ -551,6 +635,7 @@ public class BuildersKitCapture : ModSystem
             tile.YellowWire = saved.YellowWire;
             tile.TileColor = saved.TileColor;
             tile.IsTileFullbright = saved.FullBright;
+            tile.IsWallFullbright = saved.WallFullBright;
             tile.IsTileInvisible = saved.Invisible;
             tile.BlockType = (BlockType)saved.BlockType;
         }
@@ -558,14 +643,8 @@ public class BuildersKitCapture : ModSystem
 
     private void ResolveContent()
     {
-        activationPaintSystemType = FindType("BuildersKit.Common.ActivationPaintSystem");
-        ghostSystemType = FindType("BuildersKit.Common.GhostBlockSystem");
-        sensorSystemType = FindType("BuildersKit.Common.SensorPresetSystem");
-        lightningSystemType = FindType("BuildersKit.Common.LightningRodSystem");
         nearEntityType = FindType("BuildersKit.Content.Tiles.PlayerNearSensorTileEntity");
         activationPaintBrushType = ModContent.Find<ModItem>("BuildersKit", "ActivationPaintbrush").Type;
-        activationPaintType = ModContent.Find<ModItem>("BuildersKit", "ActivationPaint").Type;
-        playerNearItemType = ModContent.Find<ModItem>("BuildersKit", "PlayerNearSensorItem").Type;
         lightningRodItemType = ModContent.Find<ModItem>("BuildersKit", "LightningRod").Type;
         ghostWandItemType = ModContent.Find<ModItem>("BuildersKit", "GhostBlockWand").Type;
         lodebreakerItemType = ModContent.Find<ModItem>("BuildersKit", "Lodebreaker").Type;
@@ -653,24 +732,6 @@ public class BuildersKitCapture : ModSystem
         config?.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance)?.SetValue(config, value);
     }
 
-    private static int FindGroundY(int x)
-    {
-        int start = Math.Clamp(Main.spawnTileY - 30, 20, Main.maxTilesY - 80);
-        for (int y = start; y < Main.maxTilesY - 30; y++)
-        {
-            Tile tile = Main.tile[x, y];
-            if (!tile.HasTile)
-            {
-                continue;
-            }
-            if (Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType])
-            {
-                return y;
-            }
-        }
-        return Math.Clamp(Main.spawnTileY, 60, Main.maxTilesY - 60);
-    }
-
     private int TopSolidY(int x)
     {
         for (int y = Math.Max(5, groundY - 18); y < groundY + 20; y++)
@@ -688,6 +749,7 @@ public class BuildersKitCapture : ModSystem
     {
         Tile tile = Main.tile[x, y];
         tile.HasTile = false;
+        tile.BlockType = BlockType.Solid;
         tile.TileType = TileID.Dirt;
         tile.TileFrameX = 0;
         tile.TileFrameY = 0;
@@ -711,6 +773,7 @@ public class BuildersKitCapture : ModSystem
     {
         Tile tile = Main.tile[x, y];
         tile.HasTile = true;
+        tile.BlockType = BlockType.Solid;
         tile.TileType = (ushort)type;
         tile.TileFrameX = 0;
         tile.TileFrameY = 0;
@@ -721,26 +784,6 @@ public class BuildersKitCapture : ModSystem
         tile.GreenWire = false;
         tile.BlueWire = false;
         tile.YellowWire = false;
-    }
-
-    private void BuildPad(int left, int right)
-    {
-        for (int x = left; x <= right; x++)
-        {
-            for (int y = Math.Max(2, groundY - 16); y < groundY; y++)
-            {
-                ClearTile(x, y);
-            }
-            SetTile(x, groundY, TileID.Grass);
-            SetTile(x, groundY + 1, TileID.Dirt);
-            SetTile(x, groundY + 2, TileID.Dirt);
-            SetTile(x, groundY + 3, TileID.Dirt);
-            for (int y = groundY + 4; y <= groundY + 8; y++)
-            {
-                SetTile(x, y, TileID.Stone);
-            }
-        }
-        FrameArea(left, groundY - 16, right, groundY + 8);
     }
 
     private void FrameArea(int left, int top, int right, int bottom)
@@ -757,93 +800,204 @@ public class BuildersKitCapture : ModSystem
         }
     }
 
-    private void StageActivationPaint(Player player)
+    /// <summary>Picks the flattest stretch of natural grassland near spawn that has woods on both sides but none in the build area.</summary>
+    private void FindSite()
     {
-        BuildPad(baseX - 9, baseX + 11);
-        int postLeft = baseX - 5;
-        int postRight = baseX + 7;
-        for (int y = groundY - 1; y >= groundY - 7; y--)
+        const int window = Build + Margin;
+        int left = Math.Max(200, Main.spawnTileX - 800);
+        int right = Math.Min(Main.maxTilesX - 200, Main.spawnTileX + 800);
+        var surface = new int[right - left + 1];
+        var tree = new int[right - left + 2];
+        for (int x = left; x <= right; x++)
         {
-            SetTile(postLeft, y, TileID.WoodBlock);
-            SetTile(postRight, y, TileID.WoodBlock);
-        }
-        for (int x = postLeft; x <= postRight; x++)
-        {
-            SetTile(x, groundY - 7, TileID.WoodBlock);
-        }
-
-        int panelLeft = baseX;
-        int panelRight = baseX + 3;
-        for (int x = panelLeft; x <= panelRight; x++)
-        {
-            for (int y = groundY - 3; y <= groundY - 1; y++)
+            surface[x - left] = GrassSurface(x);
+            bool hasTree = false;
+            for (int y = Main.spawnTileY - 90; y < Main.spawnTileY + 60 && !hasTree; y++)
             {
-                SetTile(x, y, TileID.GoldBrick);
+                Tile tile = Main.tile[x, y];
+                hasTree = tile.HasTile && tile.TileType == TileID.Trees;
+            }
+            tree[x - left + 1] = tree[x - left] + (hasTree ? 1 : 0);
+        }
+        int Trees(int from, int to) => tree[to - left + 1] - tree[from - left];
+
+        int best = int.MinValue;
+        for (int x = left + window + 12; x <= right - window - 12; x++)
+        {
+            bool grass = true;
+            int low = int.MaxValue, high = 0;
+            for (int dx = -window; dx <= window && grass; dx++)
+            {
+                int y = surface[x + dx - left];
+                grass = y > 0;
+                if (Math.Abs(dx) <= Build)
+                {
+                    low = Math.Min(low, y);
+                    high = Math.Max(high, y);
+                }
+            }
+            if (!grass || Trees(x - window, x + window) > 0 || high - low > 3)
+                continue;
+            int woods = Trees(x - window - 10, x - window - 1) + Trees(x + window + 1, x + window + 10);
+            int score = woods * 3 - (high - low) * 4;
+            if (score <= best)
+                continue;
+            best = score;
+            baseX = x;
+            var heights = new List<int>();
+            for (int dx = -Build; dx <= Build; dx++)
+                heights.Add(surface[x + dx - left]);
+            heights.Sort();
+            groundY = heights[heights.Count / 2];
+        }
+        if (best == int.MinValue)
+            Fail("no wooded grassland with a clear build area near spawn");
+    }
+
+    /// <summary>The y of open-air grass in a column, or 0 when the surface there is anything else.</summary>
+    private static int GrassSurface(int x)
+    {
+        for (int y = Main.spawnTileY - 60; y < Main.spawnTileY + 60; y++)
+        {
+            Tile tile = Main.tile[x, y];
+            if (tile.LiquidAmount > 0 || tile.WallType != WallID.None)
+                return 0;
+            if (tile.HasTile && Main.tileSolid[tile.TileType])
+                return tile.TileType == TileID.Grass ? y : 0;
+        }
+        return 0;
+    }
+
+    /// <summary>Levels the build area into flat grass over dirt so every scene starts from the same clean ground.</summary>
+    private void PrepareSite()
+    {
+        for (int x = baseX - Build; x <= baseX + Build; x++)
+        {
+            for (int y = groundY - 34; y < groundY; y++)
+            {
+                ClearTile(x, y);
+            }
+            SetTile(x, groundY, TileID.Grass);
+            for (int y = groundY + 1; y <= groundY + 8; y++)
+            {
+                SetTile(x, y, TileID.Dirt);
             }
         }
-        for (int y = groundY - 3; y <= groundY - 1; y++)
+        WorldGen.RangeFrame(baseX - Build - 2, groundY - 34, baseX + Build + 2, groundY + 9);
+    }
+
+    /// <summary>Stands the player on the site and frames the shot so the ground sits low in the picture.</summary>
+    private void Frame(Player player, float shotZoom, float playerOffset, float focusOffset)
+    {
+        zoom = shotZoom;
+        player.position = new Vector2((baseX + playerOffset) * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
+        player.velocity = Vector2.Zero;
+        player.fallStart = player.fallStart2 = (int)(player.position.Y / 16f);
+        cameraFocus = new Vector2((baseX + focusOffset) * 16f + 8f, groundY * 16f - (GroundLine - 0.5f) * Main.screenHeight / zoom);
+    }
+
+    private static void Wear(Player player, int helmet, int body, int legs)
+    {
+        player.armor[0].SetDefaults(helmet);
+        player.armor[1].SetDefaults(body);
+        player.armor[2].SetDefaults(legs);
+    }
+
+    private static void Hold(Player player, int item, int stack = 1)
+    {
+        player.inventory[0].SetDefaults(item);
+        player.inventory[0].stack = stack;
+        player.selectedItem = 0;
+    }
+
+    /// <summary>A walled room that fills the build area, with a two-tile roof and an open floor on the grass.</summary>
+    private void House(int interiorHeight, int tileType, int wallType)
+    {
+        for (int x = baseX - Build; x <= baseX + Build; x++)
         {
-            for (int col = 0; col < 4; col++)
+            for (int y = groundY - interiorHeight - 2; y < groundY; y++)
             {
-                int x = panelLeft + col;
-                Tile tile = Main.tile[x, y];
-                if (col >= 2)
+                bool shell = y <= groundY - interiorHeight - 1 || Math.Abs(x - baseX) == Build;
+                if (shell)
+                {
+                    SetTile(x, y, tileType);
+                }
+                else
+                {
+                    Main.tile[x, y].WallType = (ushort)wallType;
+                }
+            }
+        }
+    }
+
+    private void Place(int type, int offsetX, int y)
+    {
+        bool placed = type == TileID.Torches
+            ? WorldGen.PlaceTile(baseX + offsetX, y, type, mute: true, forced: true)
+            : WorldGen.PlaceObject(baseX + offsetX, y, type, true, 0);
+        if (!placed)
+        {
+            Mod.Logger.Warn($"{Prefix} could not place tile {type} at offset {offsetX}");
+        }
+    }
+
+    private void Furnish(int interiorHeight, params (int Type, int OffsetX, int Y)[] pieces)
+    {
+        foreach ((int type, int offsetX, int y) in pieces)
+        {
+            Place(type, offsetX, y);
+        }
+        Place(TileID.Chandeliers, 0, groundY - interiorHeight);
+    }
+
+    private void StageActivationPaint(Player player)
+    {
+        const int height = 12;
+        House(height, TileID.WoodBlock, WallID.Wood);
+        int panelLeft = baseX + 1;
+        object paintSystem = GetSystem("BuildersKit.Common.ActivationPaintSystem");
+        for (int col = 0; col < 12; col++)
+        {
+            for (int y = groundY - 7; y < groundY; y++)
+            {
+                SetTile(panelLeft + col, y, TileID.GoldBrick);
+                Tile tile = Main.tile[panelLeft + col, y];
+                if (col >= 6)
                 {
                     tile.HasActuator = true;
                     tile.IsActuated = true;
                 }
+                if ((col + y) % 2 == 0)
+                {
+                    Invoke(paintSystem, "SetPaintedLocal", panelLeft + col, y, true);
+                }
             }
         }
-        object paintSystem = GetSystem("BuildersKit.Common.ActivationPaintSystem");
-        for (int y = groundY - 3; y <= groundY - 1; y++)
+        FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
+        Furnish(
+            height,
+            (TileID.Bookcases, -10, groundY - 1),
+            (TileID.Tables, -6, groundY - 1),
+            (TileID.Lamps, -4, groundY - 1),
+            (TileID.Torches, 0, groundY - 6),
+            (TileID.Torches, -12, groundY - 6));
+        Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
+        Hold(player, activationPaintBrushType);
+        swing = true;
+        lightGround = true;
+        for (int x = panelLeft; x < panelLeft + 12; x++)
         {
-            Invoke(paintSystem, "SetPaintedLocal", panelLeft + 1, y, true);
-            Invoke(paintSystem, "SetPaintedLocal", panelLeft + 3, y, true);
+            for (int y = groundY - 7; y < groundY; y++)
+            {
+                Tile lit = Main.tile[x, y];
+                lit.IsTileFullbright = true;
+            }
         }
-
-        TryPlaceObject(baseX - 4, groundY - 1, TileID.Torches);
-        TryPlaceObject(baseX + 6, groundY - 1, TileID.WorkBenches);
-        TryPlaceObject(baseX + 4, groundY - 4, TileID.Torches);
-        FrameArea(baseX - 9, groundY - 10, baseX + 11, groundY);
-        player.position = new Vector2((baseX - 3) * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
-        player.inventory[0].SetDefaults(activationPaintBrushType);
-        player.inventory[0].stack = 1;
-        player.inventory[1].SetDefaults(activationPaintType);
-        player.inventory[1].stack = 50;
-        cameraFocus = new Vector2((baseX + 1f) * 16f, (groundY - 5f) * 16f);
+        Frame(player, 3f, -2f, 3f);
     }
 
-    private void StageSensors(Player player)
+    private void PlaceNearSensor(int nearX, int nearY)
     {
-        BuildPad(baseX - 11, baseX + 13);
-        for (int x = baseX - 7; x <= baseX + 9; x++)
-        {
-            for (int y = groundY - 9; y < groundY; y++)
-            {
-                Tile tile = Main.tile[x, y];
-                tile.WallType = WallID.Wood;
-            }
-        }
-        for (int y = groundY - 1; y >= groundY - 8; y--)
-        {
-            SetTile(baseX - 7, y, TileID.WoodBlock);
-            SetTile(baseX + 9, y, TileID.WoodBlock);
-        }
-        for (int x = baseX - 7; x <= baseX + 9; x++)
-        {
-            SetTile(x, groundY - 8, TileID.WoodBlock);
-        }
-
-        int aboveX = baseX - 3;
-        int aboveY = groundY - 1;
-        Tile above = Main.tile[aboveX, aboveY];
-        above.HasTile = true;
-        above.TileType = (ushort)TileID.LogicSensor;
-        above.TileFrameX = 0;
-        above.TileFrameY = 36;
-
-        int nearX = baseX + 5;
-        int nearY = groundY - 1;
         Tile near = Main.tile[nearX, nearY];
         near.HasTile = true;
         near.TileType = (ushort)playerNearTileType;
@@ -869,55 +1023,56 @@ public class BuildersKitCapture : ModSystem
         {
             Mod.Logger.Warn($"{Prefix} near sensor entity was not placed");
         }
+    }
 
-        for (int x = baseX - 6; x <= baseX + 8; x++)
-        {
-            Tile wire = Main.tile[x, groundY];
-            wire.RedWire = true;
-        }
-        above.RedWire = true;
-        near.RedWire = true;
+    private void StageSensors(Player player)
+    {
+        const int height = 11;
+        House(height, TileID.GrayBrick, WallID.GrayBrick);
+        int aboveX = baseX - 4;
+        int aboveY = groundY - 1;
+        Tile above = Main.tile[aboveX, aboveY];
+        above.HasTile = true;
+        above.TileType = (ushort)TileID.LogicSensor;
+        above.TileFrameX = 0;
+        above.TileFrameY = 36;
 
+        int nearX = baseX + 3;
+        int nearY = groundY - 1;
+        PlaceNearSensor(nearX, nearY);
         object sensorSystem = GetSystem("BuildersKit.Common.SensorPresetSystem");
         Invoke(sensorSystem, "RequestCycle", aboveX, aboveY, 0, false);
         Invoke(sensorSystem, "RequestCycle", nearX, nearY, 0, false);
 
-        TryPlaceObject(baseX - 5, groundY - 5, TileID.Torches);
-        TryPlaceObject(baseX + 7, groundY - 5, TileID.Torches);
-        TryPlaceObject(baseX + 1, groundY - 1, TileID.WorkBenches);
-        FrameArea(baseX - 11, groundY - 12, baseX + 13, groundY);
-        player.position = new Vector2((baseX + 3) * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
-        player.inventory[0].SetDefaults(ItemID.IronHammer);
-        player.inventory[0].stack = 1;
-        player.inventory[1].SetDefaults(playerNearItemType);
-        player.inventory[1].stack = 5;
-        player.selectedItem = 0;
-        cameraFocus = new Vector2(aboveX * 16f + 8f, (groundY - 7f) * 16f);
+        FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
+        Furnish(
+            height,
+            (TileID.Bookcases, -10, groundY - 1),
+            (TileID.Torches, -8, groundY - 3),
+            (TileID.Torches, -2, groundY - 3),
+            (TileID.Torches, 8, groundY - 3),
+            (TileID.WorkBenches, 10, groundY - 1));
+        Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
+        Hold(player, ItemID.IronHammer);
+        swing = true;
+        lightGround = true;
+        Frame(player, 4f, -4f, 0f);
+        aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
 
     private void SetupLightning(Player player)
     {
-        BuildPad(baseX - 13, baseX + 15);
-        int hillCenter = baseX + 3;
-        for (int x = baseX - 4; x <= baseX + 11; x++)
+        int hillCenter = baseX + 1;
+        for (int x = hillCenter - 5; x <= hillCenter + 5; x++)
         {
-            int height = Math.Max(0, 4 - Math.Abs(x - hillCenter));
+            int height = 6 - Math.Abs(x - hillCenter);
             for (int y = groundY - height; y < groundY; y++)
             {
-                int type = TileID.Stone;
-                if (y == groundY - height)
-                {
-                    type = TileID.Grass;
-                }
-                else if (y >= groundY - 2)
-                {
-                    type = TileID.Dirt;
-                }
-                SetTile(x, y, type);
+                SetTile(x, y, y == groundY - height ? TileID.Grass : TileID.Dirt);
             }
         }
         rodX = hillCenter;
-        int surfaceY = groundY - 4;
+        int surfaceY = groundY - 6;
         rodTopY = surfaceY - 4;
         for (int i = 0; i < 4; i++)
         {
@@ -930,17 +1085,9 @@ public class BuildersKitCapture : ModSystem
             tile.IsActuated = false;
             tile.RedWire = false;
         }
-        Tile baseRod = Main.tile[rodX, rodTopY + 3];
-        baseRod.RedWire = true;
-        for (int x = baseX - 6; x < rodX; x++)
-        {
-            int top = TopSolidY(x);
-            Tile wire = Main.tile[x, top];
-            wire.RedWire = true;
-        }
-        FrameArea(baseX - 13, groundY - 14, baseX + 15, groundY);
+        WorldGen.RangeFrame(baseX - Build, groundY - 12, baseX + Build, groundY + 1);
 
-        int enemyX = rodX + 4;
+        int enemyX = rodX + 5;
         int enemyGround = TopSolidY(enemyX);
         enemyHome = new Vector2(enemyX * 16f, enemyGround * 16f - 46f);
         int index = NPC.NewNPC(new EntitySource_WorldEvent(), (int)enemyHome.X, (int)enemyHome.Y, NPCID.Zombie);
@@ -959,147 +1106,116 @@ public class BuildersKitCapture : ModSystem
             npc.noGravity = true;
             enemyIndex = index;
         }
-        player.position = new Vector2((baseX - 6) * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
-        player.inventory[0].SetDefaults(lightningRodItemType);
-        player.inventory[0].stack = 1;
-        cameraFocus = new Vector2(rodX * 16f + 8f, (groundY - 8f) * 16f);
+        Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
+        Hold(player, lightningRodItemType);
+        Frame(player, 3f, -9f, 0f);
     }
 
+    /// <summary>A brick wall standing in the open forest, with a round hole of ghost blocks the player walks through.</summary>
     private void StageGhost(Player player)
     {
+        const int wallHeight = 11;
         SetConfig("RadiusTiles", 5);
-        BuildPad(baseX - 13, baseX + 17);
-        int[] heights = { 1, 3, 5, 6, 8, 8, 7, 6, 5, 4, 3, 2, 1, 1, 1 };
-        int left = baseX - 2;
-        for (int i = 0; i < heights.Length; i++)
+        for (int x = baseX - 2; x <= baseX + 1; x++)
         {
-            int x = left + i;
-            int height = heights[i];
-            for (int y = groundY - height; y < groundY; y++)
+            for (int y = groundY - wallHeight; y < groundY; y++)
             {
-                int type;
-                if (y == groundY - height)
+                SetTile(x, y, TileID.RedBrick);
+            }
+        }
+        Place(TileID.Bookcases, -9, groundY - 1);
+        Place(TileID.Tables, -6, groundY - 1);
+        Place(TileID.Lamps, -4, groundY - 1);
+        Place(TileID.Lamps, 5, groundY - 1);
+        Place(TileID.Tables, 7, groundY - 1);
+
+        // The circle covers every wall row the player overlaps, and reaches the ground too.
+        object ghostSystem = GetSystem("BuildersKit.Common.GhostBlockSystem");
+        Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 4);
+        // Ghost tiles are not solid, so the ground under the column is laid again to keep the player's floor.
+        for (int x = baseX - 2; x <= baseX + 1; x++)
+        {
+            for (int y = groundY; y <= groundY + 6; y++)
+            {
+                SetTile(x, y, y == groundY ? TileID.Grass : TileID.Dirt);
+            }
+        }
+        FrameArea(baseX - Build, groundY - wallHeight - 2, baseX + Build, groundY + 6);
+        lightGround = true;
+        Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
+        Hold(player, ghostWandItemType);
+        Frame(player, 3.5f, 0f, 0f);
+        walkX = player.position.X;
+        walkY = groundY * 16f - player.height;
+    }
+
+    /// <summary>A lit cave with two ore mounds: copper and iron the tool mines out, and actuated gold and silver it leaves.</summary>
+    private void StageLodebreaker(Player player)
+    {
+        SetConfig("Radius", 14);
+        const int reach = 17;
+        const int mound = 8;
+        for (int x = baseX - reach; x <= baseX + reach; x++)
+        {
+            for (int y = groundY - 17; y <= groundY + 2; y++)
+            {
+                bool rock = y >= groundY || y <= groundY - 12 || Math.Abs(x - baseX) >= reach - 1;
+                if (rock)
                 {
-                    type = TileID.Grass;
-                }
-                else if (y >= groundY - 2 || i % 5 == 0)
-                {
-                    type = TileID.Dirt;
-                }
-                else if (i >= 10)
-                {
-                    type = TileID.Ebonstone;
+                    SetTile(x, y, TileID.Stone);
                 }
                 else
                 {
-                    type = TileID.Stone;
+                    ClearTile(x, y);
                 }
-                SetTile(x, y, type);
+                Main.tile[x, y].WallType = WallID.Dirt;
             }
         }
-        FrameArea(baseX - 13, groundY - 14, baseX + 17, groundY);
 
-        int centerX = baseX + 5;
-        int centerY = groundY - 6;
-        object ghostSystem = GetSystem("BuildersKit.Common.GhostBlockSystem");
-        Invoke(ghostSystem, "ApplyPulse", centerX, centerY);
-        player.position = new Vector2(centerX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
-        player.inventory[0].SetDefaults(ghostWandItemType);
-        player.inventory[0].stack = 1;
-        cameraFocus = new Vector2(centerX * 16f + 8f, (groundY - 6f) * 16f);
-    }
-
-    private void StageLodebreaker(Player player)
-    {
-        BuildPad(baseX - 13, baseX + 17);
-        int[] heights = { 1, 3, 5, 7, 8, 8, 7, 7, 6, 6, 5, 4, 3, 2, 1 };
-        int left = baseX - 1;
-        for (int i = 0; i < heights.Length; i++)
+        // Each mound is a triangle of ore set in a stone fringe, so the tool has a clear seam to work through.
+        for (int side = -1; side <= 1; side += 2)
         {
-            int x = left + i;
-            int height = heights[i];
-            for (int y = groundY - height; y < groundY; y++)
+            int centre = baseX + side * 6;
+            for (int dx = -5; dx <= 5; dx++)
             {
-                int type = TileID.Stone;
-                if (y == groundY - height)
+                int height = mound - Math.Abs(dx);
+                for (int h = 0; h < height; h++)
                 {
-                    type = TileID.Grass;
+                    int x = centre + dx;
+                    int y = groundY - 1 - h;
+                    SetTile(x, y, TileID.Stone);
+                    int pick = ((x * 31 + y * 17) ^ (x * y)) & 7;
+                    bool edge = h == height - 1 || Math.Abs(dx) == 5;
+                    if (edge && pick < 6)
+                    {
+                        continue;
+                    }
+                    Tile tile = Main.tile[x, y];
+                    if (side < 0)
+                    {
+                        tile.TileType = (ushort)(pick % 2 == 0 ? TileID.Copper : TileID.Iron);
+                        normalOres.Add(new TilePos(x, y));
+                    }
+                    else
+                    {
+                        tile.TileType = (ushort)(pick % 2 == 0 ? TileID.Gold : TileID.Silver);
+                        tile.HasActuator = true;
+                        tile.IsActuated = true;
+                        keptOres.Add(new TilePos(x, y));
+                    }
                 }
-                else if (y >= groundY - 2)
-                {
-                    type = TileID.Dirt;
-                }
-                SetTile(x, y, type);
             }
         }
-        (int Dx, int Dy, int Type)[] normal =
+        FrameArea(baseX - reach, groundY - 17, baseX + reach, groundY + 2);
+        foreach (int offset in new[] { -11, -1, 1, 11 })
         {
-            (2, -2, TileID.Copper),
-            (2, -3, TileID.Copper),
-            (3, -2, TileID.Iron),
-            (3, -3, TileID.Iron),
-            (3, -4, TileID.Copper),
-            (4, -2, TileID.Copper),
-            (4, -3, TileID.Silver),
-            (4, -4, TileID.Iron),
-            (5, -3, TileID.Copper),
-            (5, -4, TileID.Iron),
-        };
-        foreach ((int dx, int dy, int type) in normal)
-        {
-            int x = baseX + dx;
-            int y = groundY + dy;
-            Tile tile = Main.tile[x, y];
-            if (!tile.HasTile)
-            {
-                continue;
-            }
-            tile.TileType = (ushort)type;
-            tile.HasActuator = false;
-            tile.IsActuated = false;
-            normalOres.Add(new TilePos(x, y));
+            Place(TileID.Torches, offset, groundY - 1);
         }
-        (int Dx, int Dy, int Type)[] actuated =
-        {
-            (8, -2, TileID.Gold),
-            (8, -3, TileID.Gold),
-            (8, -4, TileID.Silver),
-            (9, -2, TileID.Silver),
-            (9, -3, TileID.Gold),
-            (9, -4, TileID.Silver),
-            (10, -2, TileID.Gold),
-            (10, -3, TileID.Silver),
-        };
-        foreach ((int dx, int dy, int type) in actuated)
-        {
-            int x = baseX + dx;
-            int y = groundY + dy;
-            Tile tile = Main.tile[x, y];
-            if (!tile.HasTile)
-            {
-                continue;
-            }
-            tile.TileType = (ushort)type;
-            tile.HasActuator = true;
-            tile.IsActuated = true;
-            keptOres.Add(new TilePos(x, y));
-        }
-        TryPlaceObject(baseX - 3, groundY - 1, TileID.Torches);
-        FrameArea(baseX - 13, groundY - 14, baseX + 17, groundY);
-
-        player.position = new Vector2((baseX - 3) * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
-        player.inventory[0].SetDefaults(lodebreakerItemType);
-        player.inventory[0].stack = 1;
-        cameraFocus = new Vector2((baseX + 4f) * 16f, (groundY - 6.5f) * 16f);
-    }
-
-    private bool TryPlaceObject(int x, int y, int type)
-    {
-        if (WorldGen.PlaceObject(x, y, type, true, 0))
-        {
-            return true;
-        }
-        return WorldGen.PlaceTile(x, y, type, mute: true, forced: true, style: 0);
+        player.AddBuff(BuffID.Spelunker, 3600);
+        lightCave = true;
+        Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
+        Hold(player, lodebreakerItemType);
+        Frame(player, 4f, 0f, 0f);
     }
 
     private void ApplyAmbientState()
@@ -1130,40 +1246,34 @@ public class BuildersKitCapture : ModSystem
         Main.eclipse = false;
         Main.pumpkinMoon = false;
         Main.snowMoon = false;
-        Main.GameZoomTarget = 2f;
+        Main.hideUI = true;
         Main.playerInventory = false;
         Player player = Main.LocalPlayer;
-        if (player != null)
+        if (player == null)
         {
-            player.InfoAccMechShowWires = shotIndex != 3 && shotIndex != 1;
-            if (shotIndex == 1)
+            return;
+        }
+        player.InfoAccMechShowWires = shotIndex == 0 || shotIndex == 4;
+        player.statLife = player.statLifeMax2;
+        player.statMana = player.statManaMax2;
+        player.immune = true;
+        player.immuneNoBlink = true;
+        player.immuneTime = 2;
+        if (shotIndex == 1)
+        {
+            // The sensor outline follows the (hidden) cursor, which hovers the Player Above Logic Sensor.
+            Main.mouseX = (int)(aimTile.X - Main.screenPosition.X);
+            Main.mouseY = (int)(aimTile.Y - Main.screenPosition.Y);
+            PlayerInput.MouseX = Main.mouseX;
+            PlayerInput.MouseY = Main.mouseY;
+        }
+        if (shotIndex == 2 && enemyIndex >= 0 && enemyIndex < Main.npc.Length)
+        {
+            NPC npc = Main.npc[enemyIndex];
+            if (npc.active)
             {
-                Vector2 sensorTarget = new((baseX - 3) * 16f + 8f, (groundY - 1) * 16f + 8f);
-                Main.mouseX = (int)Math.Round(Main.screenWidth / 2f + (sensorTarget.X - cameraFocus.X));
-                Main.mouseY = (int)Math.Round(Main.screenHeight / 2f + (sensorTarget.Y - cameraFocus.Y));
-                PlayerInput.MouseX = Main.mouseX;
-                PlayerInput.MouseY = Main.mouseY;
-            }
-            else
-            {
-                Main.mouseX = 5;
-                Main.mouseY = Main.screenHeight - 5;
-                PlayerInput.MouseX = Main.mouseX;
-                PlayerInput.MouseY = Main.mouseY;
-            }
-            if (shotIndex == 3)
-            {
-                player.position = new Vector2((baseX + 5) * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
-                player.velocity = Vector2.Zero;
-            }
-            if (shotIndex == 2 && enemyIndex >= 0 && enemyIndex < Main.npc.Length)
-            {
-                NPC npc = Main.npc[enemyIndex];
-                if (npc.active)
-                {
-                    npc.position = enemyHome;
-                    npc.velocity = Vector2.Zero;
-                }
+                npc.position = enemyHome;
+                npc.velocity = Vector2.Zero;
             }
         }
     }
@@ -1198,21 +1308,14 @@ public class BuildersKitCapture : ModSystem
         player.direction = 1;
     }
 
-    private void PreparePlayer(Player player, int index)
+    private void PreparePlayer(Player player)
     {
-        player.armor[0].SetDefaults(ItemID.SilverHelmet);
-        player.armor[1].SetDefaults(ItemID.SilverChainmail);
-        player.armor[2].SetDefaults(ItemID.SilverGreaves);
-        player.armor[3].SetDefaults(index == 1 ? ItemID.HermesBoots : ItemID.MechanicalLens);
-        player.armor[4].SetDefaults(ItemID.HermesBoots);
+        player.armor[3].SetDefaults(ItemID.HermesBoots);
         player.selectedItem = 0;
         player.statLife = player.statLifeMax;
         player.statMana = player.statManaMax;
         player.velocity = Vector2.Zero;
-        player.fallStart = (int)(player.position.Y / 16f);
-        player.fallStart2 = player.fallStart;
         player.direction = 1;
-        player.InfoAccMechShowWires = index != 3 && index != 1;
     }
 
     private int GhostCount()

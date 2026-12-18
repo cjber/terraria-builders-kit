@@ -1,0 +1,110 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "f79ff2786d6018617162b3054ac92840aad5ce3e7784103a204fc503edf1de7b",
+  "source_commit": "ead2aa2fc98f1f8b35704a1744a218b946095eb6",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "local",
+    "finished_at": "2026-12-18T02:56:26Z"
+  },
+  "review": {
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-18T02:56:43Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "Every item has an image: ghost block wand, activation paint, lightning rod, lodebreaker, logic sensors."
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/activation-paint.png",
+      "kind": "capture",
+      "sha256": "ee8820700c0159e03021809bd890d9807e436e0dfcb03784705697a98975863a",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Painted blocks toggle visibly against the house wall."
+    },
+    {
+      "path": "docs/screenshots/ghost-block-wand.png",
+      "kind": "capture",
+      "sha256": "f3c04be0a1f21575b249893bad70907b4326673dc42bae155dd6a71551947446",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Lead: ghost tower outline from the wand rising over the player on open ground."
+    },
+    {
+      "path": "docs/screenshots/lightning-rod.png",
+      "kind": "capture",
+      "sha256": "a01852de9b6ab3e7bd71151633e950a8ac46cd5bb8e0f1d5a4b882b202625439",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Lightning rod catches a bolt in the rain beside the player."
+    },
+    {
+      "path": "docs/screenshots/lodebreaker.png",
+      "kind": "capture",
+      "sha256": "998c9f3fdc4c1b1acf7e0a3c351ee575de9e066ec05271d251e8a5069714a9a1",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Lodebreaker blasts ore out of a mound next to a painted block pile."
+    },
+    {
+      "path": "docs/screenshots/logic-sensors.png",
+      "kind": "capture",
+      "sha256": "ae88f600f10591b940f77ede16f879ffecb5236861e4072250dd440c1d7c655c",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Logic sensor detection zone outlined in yellow around the player."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "cf3b69ec6ea49e0d29317aa1bf8860724265e9d329a40a928ca71372c62f5970",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "Gold hook staff with a gem, Terraria pixel style, one subject, readable at 64 px, no text."
+    }
+  ]
+}
