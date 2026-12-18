@@ -579,7 +579,7 @@ public class BuildersKitCapture : ModSystem
         }
         for (int i = 0; i < Main.npc.Length; i++)
         {
-            if (Main.npc[i].active && !(shotIndex == 2 && i == enemyIndex))
+            if (Main.npc[i].active && i != enemyIndex)
             {
                 Main.npc[i].active = false;
             }
@@ -1066,6 +1066,19 @@ public class BuildersKitCapture : ModSystem
             (TileID.Torches, 8, groundY - 3),
             (TileID.WorkBenches, 10, groundY - 1));
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
+        // A slime hangs inside the sensor's yellow box, so the box shows what it detects.
+        enemyHome = new Vector2(aboveX * 16f + 8f - 16f, (groundY - 5) * 16f);
+        int slime = NPC.NewNPC(new EntitySource_WorldEvent(), (int)enemyHome.X, (int)enemyHome.Y, NPCID.BlueSlime);
+        if (slime >= 0 && slime < Main.npc.Length)
+        {
+            NPC npc = Main.npc[slime];
+            npc.position = enemyHome;
+            npc.velocity = Vector2.Zero;
+            npc.noGravity = true;
+            npc.friendly = true;
+            npc.dontTakeDamage = true;
+            enemyIndex = slime;
+        }
         Hold(player, ItemID.IronHammer);
         swing = true;
         lightGround = true;
@@ -1158,7 +1171,15 @@ public class BuildersKitCapture : ModSystem
 
         // The pulse is centred above the floor row so the ground under the player stays solid.
         object ghostSystem = GetSystem("BuildersKit.Common.GhostBlockSystem");
-        Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 4);
+        Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 5);
+        // Ghost tiles are not solid: put the ground under the column back so the player keeps a floor.
+        for (int x = baseX - 2; x <= baseX + 1; x++)
+        {
+            for (int y = groundY; y <= groundY + 6; y++)
+            {
+                SetTile(x, y, y == groundY ? TileID.Grass : TileID.Dirt);
+            }
+        }
         lightGround = true;
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ghostWandItemType);
@@ -1290,7 +1311,7 @@ public class BuildersKitCapture : ModSystem
             player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
             player.velocity = Vector2.Zero;
         }
-        if (shotIndex == 2 && enemyIndex >= 0 && enemyIndex < Main.npc.Length)
+        if (enemyIndex >= 0 && enemyIndex < Main.npc.Length)
         {
             NPC npc = Main.npc[enemyIndex];
             if (npc.active)
