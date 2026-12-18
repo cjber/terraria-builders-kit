@@ -45,10 +45,11 @@ public class BuildersKitCapture : ModSystem
         "lightning-rod.png",
         "ghost-block-wand.png",
         "lodebreaker.png",
+        "creature-sensor.png",
     };
 
     // The shots one launch takes, as indexes into ShotFiles.
-    private int[] order = { 0, 1, 2, 3, 4 };
+    private int[] order = { 0, 1, 2, 3, 4, 5 };
 
     private readonly List<TilePos> normalOres = new();
     private readonly List<TilePos> keptOres = new();
@@ -78,7 +79,14 @@ public class BuildersKitCapture : ModSystem
     private int nearSensorY;
     private bool hasNearSensor;
     private int enemyIndex = -1;
+    private int guideIndex = -1;
+    private int creatureSensorX;
+    private int creatureSensorY;
+    private bool hasCreatureSensor;
+    private Type creatureEntityType;
+    private int creatureTileType;
     private Vector2 enemyHome;
+    private Vector2 guideHome;
     private Vector2 aimTile;
     private object config;
     private Type nearEntityType;
@@ -453,6 +461,9 @@ public class BuildersKitCapture : ModSystem
             case 3:
                 StageGhost(player);
                 break;
+            case 5:
+                StageCreatureSensor(player);
+                break;
             default:
                 StageLodebreaker(player);
                 break;
@@ -477,7 +488,20 @@ public class BuildersKitCapture : ModSystem
             }
         }
         hasNearSensor = false;
+        if (hasCreatureSensor && creatureEntityType != null)
+        {
+            try
+            {
+                GetContentInstance(creatureEntityType)?.GetType().GetMethod("Kill", new[] { typeof(int), typeof(int) })?.Invoke(GetContentInstance(creatureEntityType), new object[] { creatureSensorX, creatureSensorY });
+            }
+            catch (Exception exception)
+            {
+                Mod.Logger.Warn($"{Prefix} could not clean up creature sensor entity: {exception.Message}");
+            }
+        }
+        hasCreatureSensor = false;
         enemyIndex = -1;
+        guideIndex = -1;
         foreach (string typeName in new[]
         {
             "BuildersKit.Common.ActivationPaintSystem",
@@ -566,7 +590,7 @@ public class BuildersKitCapture : ModSystem
         }
         for (int i = 0; i < Main.npc.Length; i++)
         {
-            if (Main.npc[i].active && !(shotIndex == 2 && i == enemyIndex))
+            if (Main.npc[i].active && !((shotIndex == 2 || shotIndex == 5) && (i == enemyIndex || i == guideIndex)))
             {
                 Main.npc[i].active = false;
             }
@@ -644,6 +668,8 @@ public class BuildersKitCapture : ModSystem
     private void ResolveContent()
     {
         nearEntityType = FindType("BuildersKit.Content.Tiles.PlayerNearSensorTileEntity");
+        creatureEntityType = FindType("BuildersKit.Content.Tiles.CreatureSensorTileEntity");
+        creatureTileType = ModContent.Find<ModTile>("BuildersKit", "CreatureSensorTile").Type;
         activationPaintBrushType = ModContent.Find<ModItem>("BuildersKit", "ActivationPaintbrush").Type;
         lightningRodItemType = ModContent.Find<ModItem>("BuildersKit", "LightningRod").Type;
         ghostWandItemType = ModContent.Find<ModItem>("BuildersKit", "GhostBlockWand").Type;
@@ -1060,6 +1086,60 @@ public class BuildersKitCapture : ModSystem
         aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
 
+    private int SpawnPinned(int npcType, int tileX, bool noGravity, out Vector2 home)
+    {
+        int ground = TopSolidY(tileX);
+        home = new Vector2(tileX * 16f, ground * 16f - 46f);
+        int index = NPC.NewNPC(new EntitySource_WorldEvent(), (int)home.X, (int)home.Y, npcType);
+        if (index < 0 || index >= Main.npc.Length)
+        {
+            return -1;
+        }
+        NPC npc = Main.npc[index];
+        npc.active = true;
+        npc.position = home;
+        npc.velocity = Vector2.Zero;
+        npc.noGravity = noGravity;
+        return index;
+    }
+
+    private void StageCreatureSensor(Player player)
+    {
+        const int height = 12;
+        House(height, TileID.BlueDungeonBrick, WallID.BlueDungeonUnsafe);
+        int sensorX = baseX + 3;
+        int sensorY = groundY - 4;
+        Tile sensor = Main.tile[sensorX, sensorY];
+        sensor.HasTile = true;
+        sensor.TileType = (ushort)creatureTileType;
+        sensor.TileFrameX = 0;
+        sensor.TileFrameY = 0;
+        object entity = GetContentInstance(creatureEntityType);
+        entity?.GetType().GetMethod("Place", new[] { typeof(int), typeof(int) })?.Invoke(entity, new object[] { sensorX, sensorY });
+        creatureSensorX = sensorX;
+        creatureSensorY = sensorY;
+        hasCreatureSensor = true;
+        if (TileEntity.ByPosition.TryGetValue(new Point16(sensorX, sensorY), out TileEntity placed))
+        {
+            Invoke(placed, "SetPresetFromServer", (byte)2);
+        }
+        FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
+        Furnish(
+            height,
+            (TileID.Torches, -2, groundY - 5),
+            (TileID.Torches, 9, groundY - 5),
+            (TileID.Torches, -12, groundY - 5),
+            (TileID.Bookcases, -10, groundY - 1));
+        enemyIndex = SpawnPinned(NPCID.Zombie, baseX + 5, true, out enemyHome);
+        guideIndex = SpawnPinned(NPCID.Guide, baseX - 6, true, out guideHome);
+        Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
+        Hold(player, ItemID.IronHammer);
+        swing = true;
+        lightGround = true;
+        Frame(player, 4f, -3f, 2f);
+        aimTile = new Vector2(sensorX * 16f + 8f, sensorY * 16f + 8f);
+    }
+
     private void SetupLightning(Player player)
     {
         int hillCenter = baseX + 1;
@@ -1259,7 +1339,7 @@ public class BuildersKitCapture : ModSystem
         player.immune = true;
         player.immuneNoBlink = true;
         player.immuneTime = 2;
-        if (shotIndex == 1)
+        if (shotIndex == 1 || shotIndex == 5)
         {
             // The sensor outline follows the (hidden) cursor, which hovers the Player Above Logic Sensor.
             Main.mouseX = (int)(aimTile.X - Main.screenPosition.X);
@@ -1267,13 +1347,22 @@ public class BuildersKitCapture : ModSystem
             PlayerInput.MouseX = Main.mouseX;
             PlayerInput.MouseY = Main.mouseY;
         }
-        if (shotIndex == 2 && enemyIndex >= 0 && enemyIndex < Main.npc.Length)
+        if ((shotIndex == 2 || shotIndex == 5) && enemyIndex >= 0 && enemyIndex < Main.npc.Length)
         {
             NPC npc = Main.npc[enemyIndex];
             if (npc.active)
             {
                 npc.position = enemyHome;
                 npc.velocity = Vector2.Zero;
+            }
+        }
+        if (shotIndex == 5 && guideIndex >= 0 && guideIndex < Main.npc.Length)
+        {
+            NPC guide = Main.npc[guideIndex];
+            if (guide.active)
+            {
+                guide.position = guideHome;
+                guide.velocity = Vector2.Zero;
             }
         }
     }
