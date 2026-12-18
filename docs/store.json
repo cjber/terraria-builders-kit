@@ -1,6 +1,6 @@
 {
   "name": "Builder's Kit",
-  "summary": "Five building and wiring tools in one Terraria mod: Activation Paint, resizable logic sensors, a Lightning Rod, the Ghost Block Wand and the Lodebreaker pickaxe.",
+  "summary": "Six building and wiring tools in one Terraria mod: Activation Paint, resizable logic sensors, a Creature Logic Sensor, a Lightning Rod, the Ghost Block Wand and the Lodebreaker pickaxe.",
   "categories": [
     "Tools",
     "Utility",
@@ -11,29 +11,34 @@
   ],
   "gallery": [
     {
-      "file": "docs/screenshots/activation-paint.png",
-      "title": "Activation Paint",
-      "description": "Painted gold bricks: on the active half they look dark, on the actuated half bright."
-    },
-    {
-      "file": "docs/screenshots/logic-sensors.png",
-      "title": "Logic sensors",
-      "description": "The player standing in the outlined detection area of a Player Above sensor, with a Player Near sensor to the right."
-    },
-    {
       "file": "docs/screenshots/lightning-rod.png",
       "title": "Lightning Rod",
-      "description": "A Lightning Rod striking a zombie in a thunderstorm."
+      "description": "A wired rod calls down a bolt in a storm. The zombie beside it takes damage that falls off with distance."
     },
     {
       "file": "docs/screenshots/ghost-block-wand.png",
       "title": "Ghost Block Wand",
-      "description": "A brick wall with a see-through section of ghost blocks the player stands inside."
+      "description": "A brick wall ghosted with the wand. The player stands inside the lower, see-through section, whose blocks keep their original textures."
+    },
+    {
+      "file": "docs/screenshots/creature-sensor.png",
+      "title": "Creature Logic Sensor",
+      "description": "A Creature Logic Sensor with its area outlined. The zombie inside has lit it; the Guide outside the area is ignored."
+    },
+    {
+      "file": "docs/screenshots/logic-sensors.png",
+      "title": "Logic sensors",
+      "description": "The Player Above sensor with its area outlined around the player, and a Player Near sensor to the right."
+    },
+    {
+      "file": "docs/screenshots/activation-paint.png",
+      "title": "Activation Paint",
+      "description": "A gold brick panel: painted active bricks on the left look dark, painted actuated bricks on the right look bright."
     },
     {
       "file": "docs/screenshots/lodebreaker.png",
       "title": "Lodebreaker",
-      "description": "Copper and iron ore breaking apart on one side of the player, with actuated gold and silver ore on the other side left in place."
+      "description": "The Lodebreaker breaking up the copper and iron seam on the left while the actuated gold and silver ore on the right stays in place."
     }
   ]
 }

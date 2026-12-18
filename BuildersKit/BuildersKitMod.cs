@@ -23,6 +23,7 @@ public sealed class BuildersKitMod : Mod
         GhostConvertedRequest = 9,
         GhostStateUpdated = 10,
         GhostRestoreRequest = 11,
+        CycleCreatureFilter = 12,
     }
 
     public static BuildersKitMod Instance { get; private set; } = null!;
@@ -137,6 +138,13 @@ public sealed class BuildersKitMod : Mod
                     short y = reader.ReadInt16();
                     bool reverse = reader.ReadBoolean();
                     ModContent.GetInstance<SensorPresetSystem>().HandleCycleRequest(x, y, whoAmI, reverse);
+                    break;
+                }
+            case MessageType.CycleCreatureFilter when Main.netMode == NetmodeID.Server:
+                {
+                    short x = reader.ReadInt16();
+                    short y = reader.ReadInt16();
+                    ModContent.GetInstance<SensorPresetSystem>().HandleFilterCycleRequest(x, y);
                     break;
                 }
             case MessageType.PresetChanged when Main.netMode == NetmodeID.MultiplayerClient:

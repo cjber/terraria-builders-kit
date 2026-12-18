@@ -13,6 +13,7 @@
     <Compile Include="../BuildersKit/Common/PaintMap.cs" Link="PaintMap.cs" />
     <Compile Include="../BuildersKit/Common/PaintRules.cs" Link="PaintRules.cs" />
     <Compile Include="../BuildersKit/Common/SensorGeometry.cs" Link="SensorGeometry.cs" />
+    <Compile Include="../BuildersKit/Common/CreatureSensorRules.cs" Link="CreatureSensorRules.cs" />
     <Compile Include="../BuildersKit/Common/LightningRodRules.cs" Link="LightningRodRules.cs" />
     <Compile Include="../BuildersKit/Common/TileCircle.cs" Link="TileCircle.cs" />
     <Compile Include="../BuildersKit/Common/GhostLogic.cs" Link="GhostLogic.cs" />

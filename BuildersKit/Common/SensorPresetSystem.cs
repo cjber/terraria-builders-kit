@@ -67,7 +67,12 @@ public class SensorPresetSystem : ModSystem
             return;
         }
         SensorRect area = SensorGeometry.SensorArea(kind, preset, tileX, tileY);
-        Color color = kind == SensorGeometry.KindPlayerAbove ? new Color(255, 225, 120) : new Color(92, 196, 178);
+        Color color = kind switch
+        {
+            SensorGeometry.KindPlayerAbove => new Color(255, 225, 120),
+            SensorGeometry.KindCreature => new Color(240, 130, 84),
+            _ => new Color(92, 196, 178),
+        };
         color.A = 200;
         Vector2 screenCenter = new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
         Vector2 viewCenterWorld = Main.screenPosition + screenCenter;
@@ -169,6 +174,17 @@ public class SensorPresetSystem : ModSystem
         return false;
     }
 
+    public bool TryGetCreatureEntity(int x, int y, out CreatureSensorTileEntity entity)
+    {
+        if (TileEntity.ByPosition.TryGetValue(new Point16(x, y), out TileEntity tileEntity) && tileEntity is CreatureSensorTileEntity creature)
+        {
+            entity = creature;
+            return true;
+        }
+        entity = null;
+        return false;
+    }
+
     public bool TryGetSensorInfo(int x, int y, out byte kind, out byte preset)
     {
         kind = 0;
@@ -192,6 +208,12 @@ public class SensorPresetSystem : ModSystem
         {
             kind = SensorGeometry.KindPlayerNear;
             preset = entity.Preset;
+            return true;
+        }
+        if (tile.TileType == ModContent.TileType<CreatureSensorTile>() && TryGetCreatureEntity(x, y, out CreatureSensorTileEntity creature))
+        {
+            kind = SensorGeometry.KindCreature;
+            preset = creature.Preset;
             return true;
         }
         return false;
@@ -235,7 +257,78 @@ public class SensorPresetSystem : ModSystem
             }
             return true;
         }
+        if (tile.TileType == ModContent.TileType<CreatureSensorTile>() && TryGetCreatureEntity(x, y, out CreatureSensorTileEntity creature))
+        {
+            creature.CyclePreset(reverse);
+            kind = SensorGeometry.KindCreature;
+            preset = creature.Preset;
+            if (Main.netMode == NetmodeID.Server)
+            {
+                NetMessage.SendData(MessageID.TileEntitySharing, -1, -1, null, creature.ID);
+            }
+            return true;
+        }
         return false;
+    }
+
+    /// <summary>Cycles the filter of a Creature Logic Sensor on the server or in single player.</summary>
+    public bool TryCycleFilterLocal(int x, int y, out CreatureFilter filter)
+    {
+        filter = CreatureFilter.Hostile;
+        if (!WorldGen.InWorld(x, y) || !TryGetCreatureEntity(x, y, out CreatureSensorTileEntity creature))
+        {
+            return false;
+        }
+        creature.CycleFilter();
+        filter = creature.Filter;
+        if (Main.netMode == NetmodeID.Server)
+        {
+            NetMessage.SendData(MessageID.TileEntitySharing, -1, -1, null, creature.ID);
+        }
+        return true;
+    }
+
+    public void RequestFilterCycle(int x, int y)
+    {
+        if (!TryGetCreatureEntity(x, y, out CreatureSensorTileEntity creature))
+        {
+            return;
+        }
+        if (Main.netMode == NetmodeID.MultiplayerClient)
+        {
+            ModPacket packet = Mod.GetPacket();
+            packet.Write((byte)BuildersKitMod.MessageType.CycleCreatureFilter);
+            packet.Write((short)x);
+            packet.Write((short)y);
+            packet.Send();
+            ShowFilterMessage(CreatureSensorRules.NextFilter(creature.Filter));
+            return;
+        }
+        if (TryCycleFilterLocal(x, y, out CreatureFilter filter))
+        {
+            ShowFilterMessage(filter);
+        }
+    }
+
+    public void HandleFilterCycleRequest(int x, int y)
+    {
+        BuildersKitConfig config = BuildersKitConfig.Instance;
+        if (Main.netMode != NetmodeID.Server || (config != null && !config.EnableSensorResize))
+        {
+            return;
+        }
+        TryCycleFilterLocal(x, y, out _);
+    }
+
+    private static void ShowFilterMessage(CreatureFilter filter)
+    {
+        BuildersKitConfig config = BuildersKitConfig.Instance;
+        if (config == null || !config.EnableSensorResize || !config.ShowAreaMessages)
+        {
+            return;
+        }
+        string name = Language.GetTextValue("Mods.BuildersKit.Messages.CreatureFilter" + filter);
+        Main.NewText(Language.GetTextValue("Mods.BuildersKit.Messages.CreatureSensorFilter", name), 240, 130, 84);
     }
 
     public bool RequestCycle(int x, int y, int requester, bool reverse)
@@ -287,6 +380,13 @@ public class SensorPresetSystem : ModSystem
         {
             SetAbovePreset(x, y, preset);
         }
+        else if (kind == SensorGeometry.KindCreature)
+        {
+            if (TryGetCreatureEntity(x, y, out CreatureSensorTileEntity creature))
+            {
+                creature.SetPresetFromServer(preset);
+            }
+        }
         else if (TryGetNearEntity(x, y, out PlayerNearSensorTileEntity entity))
         {
             entity.SetPresetFromServer(preset);
@@ -316,9 +416,12 @@ public class SensorPresetSystem : ModSystem
         {
             return;
         }
-        string key = kind == SensorGeometry.KindPlayerAbove
-            ? "Mods.BuildersKit.Messages.PlayerAboveArea"
-            : "Mods.BuildersKit.Messages.PlayerNearArea";
+        string key = kind switch
+        {
+            SensorGeometry.KindPlayerAbove => "Mods.BuildersKit.Messages.PlayerAboveArea",
+            SensorGeometry.KindCreature => "Mods.BuildersKit.Messages.CreatureArea",
+            _ => "Mods.BuildersKit.Messages.PlayerNearArea",
+        };
         Main.NewText(Language.GetTextValue(key, SensorGeometry.SensorLabel(kind, preset)), 255, 225, 120);
     }
 

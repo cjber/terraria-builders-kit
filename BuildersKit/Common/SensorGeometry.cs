@@ -28,6 +28,7 @@ public static class SensorGeometry
     public const int PlayerNearPresetCount = 5;
     public const byte KindPlayerAbove = 0;
     public const byte KindPlayerNear = 1;
+    public const byte KindCreature = 2;
 
     public static readonly SensorPreset[] PlayerAbovePresets =
     {
@@ -104,9 +105,12 @@ public static class SensorGeometry
 
     public static SensorRect SensorArea(byte kind, int preset, int tileX, int tileY)
     {
-        return kind == KindPlayerAbove
-            ? PlayerAboveArea(preset, tileX, tileY)
-            : PlayerNearArea(preset, tileX, tileY);
+        return kind switch
+        {
+            KindPlayerAbove => PlayerAboveArea(preset, tileX, tileY),
+            KindCreature => CreatureSensorRules.Area(preset, tileX, tileY),
+            _ => PlayerNearArea(preset, tileX, tileY),
+        };
     }
 
     public static bool AnyIntersects(SensorRect area, IReadOnlyList<SensorRect> playerRects)
@@ -135,7 +139,12 @@ public static class SensorGeometry
 
     public static string SensorLabel(byte kind, int preset)
     {
-        return kind == KindPlayerAbove ? PlayerAboveLabel(preset) : PlayerNearLabel(preset);
+        return kind switch
+        {
+            KindPlayerAbove => PlayerAboveLabel(preset),
+            KindCreature => CreatureSensorRules.SizeLabel(preset),
+            _ => PlayerNearLabel(preset),
+        };
     }
 
     public static int PackPreset(int x, int y, int preset)

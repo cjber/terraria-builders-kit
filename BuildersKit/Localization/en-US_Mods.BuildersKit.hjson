@@ -14,6 +14,11 @@ Items: {
 		Tooltip: Detects players in a square area around itself\nHammer it to cycle the area, or hold Shift to cycle back\nHover with a hammer selected to preview the area
 	}
 
+	CreatureSensorItem: {
+		DisplayName: Creature Logic Sensor
+		Tooltip: Detects hostile creatures, town NPCs, critters or bosses in a square area around itself\nRight click to change what it detects\nHammer it to cycle the area, or hold Shift to cycle back
+	}
+
 	LightningRod: {
 		DisplayName: Lightning Rod
 		Tooltip: Attracts lightning strikes in storms when placed under open sky. Wire it to call down a strike on demand
@@ -47,6 +52,7 @@ Items: {
 
 Tiles: {
 	PlayerNearSensorTile.MapEntry: Player Near Logic Sensor
+	CreatureSensorTile.MapEntry: Creature Logic Sensor
 	LightningRodTile.MapEntry: Lightning Rod
 	GhostBlock.MapEntry: Ghost Block
 }
@@ -54,6 +60,12 @@ Tiles: {
 Messages: {
 	PlayerAboveArea: Player Above sensor area: {0} tiles
 	PlayerNearArea: Player Near sensor area: {0} tiles
+	CreatureArea: Creature sensor area: {0} tiles
+	CreatureSensorFilter: Creature sensor detects: {0}
+	CreatureFilterHostile: hostile creatures
+	CreatureFilterTownNpc: town NPCs
+	CreatureFilterCritter: critters
+	CreatureFilterBoss: bosses
 }
 
 RecipeGroups.AnyCopperBar: Any Copper or Tin Bar
@@ -78,7 +90,7 @@ Configs: {
 
 		EnableSensorResize: {
 			Label: Enable logic sensors
-			Tooltip: Allow hammering sensors to change their detection area and letting the Player Near Logic Sensor detect players.
+			Tooltip: Allow hammering sensors to change their detection area and letting the Player Near and Creature Logic Sensors detect.
 		}
 
 		ShowAreaMessages: {

@@ -19,6 +19,7 @@ using GhostWandItem = BuildersKit.Content.Items.GhostBlockWand;
 using LodebreakerItem = BuildersKit.Content.Items.Lodebreaker;
 using LightningRodItem = BuildersKit.Content.Items.LightningRod;
 using PlayerNearItem = BuildersKit.Content.Items.PlayerNearSensorItem;
+using CreatureItem = BuildersKit.Content.Items.CreatureSensorItem;
 
 namespace BuildersKit.Common;
 
@@ -97,15 +98,19 @@ public class BuildersKitTestSystem : ModSystem
         int boltType = ModContent.ProjectileType<LightningBoltProjectile>();
         int nearItem = ModContent.ItemType<PlayerNearItem>();
         int nearTile = ModContent.TileType<PlayerNearSensorTile>();
+        int creatureItem = ModContent.ItemType<CreatureItem>();
+        int creatureTile = ModContent.TileType<CreatureSensorTile>();
         int lodeType = ModContent.ItemType<LodebreakerItem>();
         int paintType = ModContent.ItemType<PaintCan>();
         int brushType = ModContent.ItemType<PaintBrush>();
 
-        check("all items are registered", ItemLoader.GetItem(wandType) != null && ItemLoader.GetItem(rodItem) != null && ItemLoader.GetItem(nearItem) != null && ItemLoader.GetItem(lodeType) != null && ItemLoader.GetItem(paintType) != null && ItemLoader.GetItem(brushType) != null);
+        check("all items are registered", ItemLoader.GetItem(wandType) != null && ItemLoader.GetItem(rodItem) != null && ItemLoader.GetItem(nearItem) != null && ItemLoader.GetItem(creatureItem) != null && ItemLoader.GetItem(lodeType) != null && ItemLoader.GetItem(paintType) != null && ItemLoader.GetItem(brushType) != null);
         check("all tiles, entities and projectiles are registered",
             TileLoader.GetTile(ghostType) != null
             && TileLoader.GetTile(rodTile) != null
             && TileLoader.GetTile(nearTile) != null
+            && TileLoader.GetTile(creatureTile) != null
+            && ModContent.GetInstance<CreatureSensorTileEntity>() != null
             && ModContent.GetInstance<PlayerNearSensorTileEntity>() != null
             && boltType > 0);
         check("item prices match the rules",
@@ -121,6 +126,15 @@ public class BuildersKitTestSystem : ModSystem
             "Mods.BuildersKit.Items.ActivationPaintbrush.Tooltip",
             "Mods.BuildersKit.Items.PlayerNearSensorItem.DisplayName",
             "Mods.BuildersKit.Items.PlayerNearSensorItem.Tooltip",
+            "Mods.BuildersKit.Items.CreatureSensorItem.DisplayName",
+            "Mods.BuildersKit.Items.CreatureSensorItem.Tooltip",
+            "Mods.BuildersKit.Tiles.CreatureSensorTile.MapEntry",
+            "Mods.BuildersKit.Messages.CreatureArea",
+            "Mods.BuildersKit.Messages.CreatureSensorFilter",
+            "Mods.BuildersKit.Messages.CreatureFilterHostile",
+            "Mods.BuildersKit.Messages.CreatureFilterTownNpc",
+            "Mods.BuildersKit.Messages.CreatureFilterCritter",
+            "Mods.BuildersKit.Messages.CreatureFilterBoss",
             "Mods.BuildersKit.Items.LightningRod.DisplayName",
             "Mods.BuildersKit.Items.LightningRod.Tooltip",
             "Mods.BuildersKit.Items.GhostBlockWand.DisplayName",
@@ -207,6 +221,7 @@ public class BuildersKitTestSystem : ModSystem
 
         check("Activation Paint recipe exists", HasRecipe(paintType, PaintBalance.PaintRecipeOutput, TileID.Bottles, (ItemID.BottledWater, 1), (ItemID.Actuator, PaintBalance.PaintRecipeActuators)));
         check("Activation Paintbrush recipe exists", HasRecipe(brushType, 1, TileID.TinkerersWorkbench, (ItemID.Paintbrush, 1), (ItemID.Actuator, PaintBalance.BrushRecipeActuators)));
+        check("Creature Logic Sensor recipe exists", HasRecipe(creatureItem, 1, TileID.TinkerersWorkbench, (nearItem, 1), (ItemID.Wire, 5), (ItemID.Lens, 1)));
         check("Player Near Logic Sensor recipe exists", HasRecipe(nearItem, 1, TileID.TinkerersWorkbench, (ItemID.LogicSensor_Above, 1), (ItemID.Wire, 5)));
         check("Ghost Block Wand recipe exists", HasRecipe(wandType, 1, TileID.WorkBenches, (ItemID.StoneBlock, 12), (ItemID.Cobweb, 5), (ItemID.FallenStar, 1)));
         check("Lodebreaker recipe matches the documented recipe", HasRecipe(lodeType, 1, TileID.MythrilAnvil, (ItemID.HallowedBar, 12), (ItemID.Amethyst, 10)));
@@ -460,12 +475,97 @@ public class BuildersKitTestSystem : ModSystem
             check("Player Near tile entity is removed with its tile", !system.TryGetNearEntity(nearX, nearY, out _));
         }
 
+        CheckCreatureSensor(check, system);
+
         if (foundAbove)
         {
             config.EnableSensorResize = false;
             check("sensor resizing can be switched off", !system.RequestCycle(aboveX, aboveY, 0, false));
             config.EnableSensorResize = true;
         }
+    }
+
+    private static void CheckCreatureSensor(Action<string, bool> check, SensorPresetSystem system)
+    {
+        bool found = FindFreeSpot(60, out int x, out int y);
+        check("found a free tile for the Creature sensor", found);
+        if (!found)
+        {
+            return;
+        }
+        Tile tile = Main.tile[x, y];
+        tile.HasTile = true;
+        tile.TileType = (ushort)ModContent.TileType<CreatureSensorTile>();
+        tile.TileFrameX = 0;
+        tile.TileFrameY = 0;
+        ModContent.GetInstance<CreatureSensorTileEntity>().Place(x, y);
+        bool has = system.TryGetCreatureEntity(x, y, out CreatureSensorTileEntity entity);
+        check("Creature sensor places a tile entity", has);
+        if (!has)
+        {
+            return;
+        }
+
+        bool cycled = system.TryCycleLocal(x, y, false, out byte kind, out byte preset);
+        check("hammering cycles the Creature sensor area", cycled && kind == SensorGeometry.KindCreature && preset == 1 && entity.Preset == 1);
+        bool back = system.TryCycleLocal(x, y, true, out kind, out preset);
+        check("Shift-hammering cycles the Creature sensor back", back && preset == 0);
+        check("right click cycles the filter", system.TryCycleFilterLocal(x, y, out CreatureFilter filter) && filter == CreatureFilter.TownNpc && entity.Filter == CreatureFilter.TownNpc);
+        for (int i = 0; i < CreatureSensorRules.FilterCount - 1; i++)
+        {
+            system.TryCycleFilterLocal(x, y, out filter);
+        }
+        check("the filter wraps back to hostile", filter == CreatureFilter.Hostile);
+
+        entity.SetPresetFromServer(2);
+        entity.CycleFilter();
+        entity.CycleFilter();
+        TagCompound tag = new();
+        entity.SaveData(tag);
+        entity.LoadData(new TagCompound());
+        bool cleared = entity.Preset == 0 && entity.Filter == CreatureFilter.Hostile;
+        entity.LoadData(tag);
+        check("Creature sensor area and filter save and load", cleared && entity.Preset == 2 && entity.Filter == CreatureFilter.Critter);
+        using (MemoryStream stream = new())
+        {
+            using (BinaryWriter writer = new(stream, Encoding.UTF8, leaveOpen: true))
+            {
+                entity.NetSend(writer);
+                writer.Flush();
+            }
+            stream.Position = 0;
+            entity.LoadData(new TagCompound());
+            using BinaryReader reader = new(stream);
+            entity.NetReceive(reader);
+        }
+        check("Creature sensor area and filter sync over the network", entity.Preset == 2 && entity.Filter == CreatureFilter.Critter);
+        check("hovering the Creature sensor reports its area", system.TryGetSensorInfo(x, y, out kind, out preset) && kind == SensorGeometry.KindCreature && preset == 2);
+
+        entity.LoadData(new TagCompound());
+        int npcIndex = NPC.NewNPC(new EntitySource_DebugCommand("BuildersKit test"), x * SensorGeometry.TileSize, y * SensorGeometry.TileSize, NPCID.Zombie);
+        if (npcIndex >= 0 && npcIndex < Main.maxNPCs)
+        {
+            NPC npc = Main.npc[npcIndex];
+            npc.position = new Vector2(x * SensorGeometry.TileSize, y * SensorGeometry.TileSize);
+            entity.Update();
+            check("Creature sensor detects a hostile creature on its tile", entity.On);
+            check("Creature sensor lights its active frame", Main.tile[x, y].TileFrameX == 18);
+            system.TryCycleFilterLocal(x, y, out _);
+            entity.Update();
+            check("Creature sensor ignores a hostile creature under another filter", !entity.On);
+            entity.LoadData(new TagCompound());
+            npc.position = new Vector2((x + 12) * SensorGeometry.TileSize, y * SensorGeometry.TileSize);
+            entity.Update();
+            check("Creature sensor ignores a creature outside its area", !entity.On);
+            npc.active = false;
+        }
+        else
+        {
+            check("spawned a zombie for the Creature sensor", false);
+        }
+        Main.tile[x, y].TileFrameX = 0;
+        entity.Kill(x, y);
+        check("Creature tile entity is removed with its tile", !system.TryGetCreatureEntity(x, y, out _));
     }
 
     private static void CheckLightningRod(Action<string, bool> check, BuildersKitConfig config)
