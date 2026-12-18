@@ -1054,7 +1054,7 @@ public class BuildersKitCapture : ModSystem
     private void StageSensors(Player player)
     {
         const int height = 11;
-        House(height, TileID.GrayBrick, WallID.GrayBrick);
+        House(height, TileID.BorealWood, WallID.BorealWood);
         int aboveX = baseX - 4;
         int aboveY = groundY - 1;
         Tile above = Main.tile[aboveX, aboveY];
@@ -1074,22 +1074,21 @@ public class BuildersKitCapture : ModSystem
         Furnish(
             height,
             (TileID.Bookcases, -10, groundY - 1),
-            (TileID.Torches, -8, groundY - 3),
-            (TileID.Torches, -2, groundY - 3),
-            (TileID.Torches, 8, groundY - 3),
+            (TileID.Torches, -8, groundY - 6),
+            (TileID.Torches, -1, groundY - 6),
+            (TileID.Torches, 7, groundY - 6),
             (TileID.WorkBenches, 10, groundY - 1));
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ItemID.IronHammer);
         swing = true;
         lightGround = true;
-        Frame(player, 4f, -4f, 0f);
+        Frame(player, 5f, -4f, 0f);
         aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
 
     private int SpawnPinned(int npcType, int tileX, bool noGravity, out Vector2 home)
     {
-        int ground = TopSolidY(tileX);
-        home = new Vector2(tileX * 16f, ground * 16f - 46f);
+        home = new Vector2(tileX * 16f, groundY * 16f - 44f);
         int index = NPC.NewNPC(new EntitySource_WorldEvent(), (int)home.X, (int)home.Y, npcType);
         if (index < 0 || index >= Main.npc.Length)
         {
@@ -1106,7 +1105,7 @@ public class BuildersKitCapture : ModSystem
     private void StageCreatureSensor(Player player)
     {
         const int height = 12;
-        House(height, TileID.BlueDungeonBrick, WallID.BlueDungeonUnsafe);
+        House(height, TileID.WoodBlock, WallID.Wood);
         int sensorX = baseX + 3;
         int sensorY = groundY - 4;
         Tile sensor = Main.tile[sensorX, sensorY];
@@ -1126,12 +1125,12 @@ public class BuildersKitCapture : ModSystem
         FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
         Furnish(
             height,
-            (TileID.Torches, -2, groundY - 5),
-            (TileID.Torches, 9, groundY - 5),
-            (TileID.Torches, -12, groundY - 5),
+            (TileID.Torches, -2, groundY - 6),
+            (TileID.Torches, 9, groundY - 6),
+            (TileID.Torches, -12, groundY - 6),
             (TileID.Bookcases, -10, groundY - 1));
-        enemyIndex = SpawnPinned(NPCID.Zombie, baseX + 5, true, out enemyHome);
-        guideIndex = SpawnPinned(NPCID.Guide, baseX - 6, true, out guideHome);
+        enemyIndex = SpawnPinned(NPCID.Zombie, baseX + 4, true, out enemyHome);
+        guideIndex = SpawnPinned(NPCID.Guide, baseX + 9, true, out guideHome);
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ItemID.IronHammer);
         swing = true;
