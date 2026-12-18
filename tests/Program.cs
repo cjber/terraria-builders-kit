@@ -2,6 +2,7 @@ using Tests;
 
 ActivationPaintTests.Run();
 SensorTests.Run();
+CreatureSensorTests.Run();
 LightningRodTests.Run();
 GhostTests.Run();
 LodebreakerTests.Run();

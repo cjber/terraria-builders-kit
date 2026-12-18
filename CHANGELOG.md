@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Creature Logic Sensor: a wire sensor that pulses when hostile creatures, town NPCs, critters or bosses are in its area. Right click to change the filter, hammer to change the area (3x3 to 13x13), with its own pixel art.
 - Builder's Kit, one mod combining Activation Paint, resizable logic sensors, the Lightning Rod, the Ghost Block Wand and the Lodebreaker pickaxe.
 - One server-side config grouped into a section per feature, each with its own switch.
 - Activation Paint: Painter shop items, recipes, brush painting and scraping, world saving, multiplayer sync and light-tint flip.

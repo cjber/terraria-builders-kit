@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.ID;
 
 namespace BuildersKit.Common;
 
@@ -25,5 +26,21 @@ public static class SensorRuntime
     public static bool AnyPlayerIn(SensorRect area)
     {
         return SensorGeometry.AnyIntersects(area, PlayerHitboxes());
+    }
+
+    public static bool AnyCreatureIn(SensorRect area, CreatureFilter filter)
+    {
+        List<CreatureBox> boxes = new List<CreatureBox>();
+        for (int i = 0; i < Main.maxNPCs; i++)
+        {
+            NPC npc = Main.npc[i];
+            if (npc == null || !npc.active || npc.life <= 0)
+            {
+                continue;
+            }
+            Rectangle box = npc.getRect();
+            boxes.Add(new CreatureBox(new SensorRect(box.X, box.Y, box.Width, box.Height), npc.townNPC, npc.friendly, npc.boss, NPCID.Sets.CountsAsCritter[npc.type]));
+        }
+        return CreatureSensorRules.AnyMatch(area, filter, boxes);
     }
 }
