@@ -61,6 +61,7 @@ public class BuildersKitCapture : ModSystem
     private string captureDir = "";
     private int shotIndex = -1;
     private int savedCount;
+    private float walkX = float.NaN;
     private int phase;
     private int timer;
     private bool waitingForSave;
@@ -271,6 +272,13 @@ public class BuildersKitCapture : ModSystem
         }
         ApplyAmbientState();
         ClearFrameClutter();
+        if (shotIndex == 5 && !float.IsNaN(walkX))
+        {
+            // Walk on the spot so the frame catches the player mid-stride, half way into the ghost wall.
+            player.position.X = walkX;
+            player.velocity.X = 2.5f;
+            player.direction = 1;
+        }
         timer++;
         switch (shotIndex)
         {
@@ -504,6 +512,21 @@ public class BuildersKitCapture : ModSystem
             if (Main.npc[i].active)
             {
                 Main.npc[i].active = false;
+            }
+        }
+        if (shotIndex != 2 && shotIndex != 4)
+        {
+            // Tile removal while staging leaves dust and gore piles that would sit in the frame.
+            for (int i = 0; i < Main.dust.Length; i++)
+            {
+                if (Main.dust[i].active && Main.dust[i].type != DustID.Ghost && Main.dust[i].type != DustID.Paint)
+                {
+                    Main.dust[i].active = false;
+                }
+            }
+            for (int i = 0; i < Main.gore.Length; i++)
+            {
+                Main.gore[i].active = false;
             }
         }
         for (int i = 0; i < Main.item.Length; i++)
@@ -951,7 +974,7 @@ public class BuildersKitCapture : ModSystem
                     tile.HasActuator = true;
                     tile.IsActuated = true;
                 }
-                if (col % 2 == 1)
+                if ((col + y) % 2 == 0)
                 {
                     Invoke(paintSystem, "SetPaintedLocal", panelLeft + col, y, true);
                 }
@@ -1137,20 +1160,27 @@ public class BuildersKitCapture : ModSystem
     /// <summary>Lead candidate: a tall stone hall split by a brick wall, with a doorway of ghost blocks the player walks through.</summary>
     private void StageGhostHall(Player player)
     {
-        const int height = 12;
+        const int height = 14;
         SetConfig("RadiusTiles", 5);
-        House(height, TileID.WoodBlock, WallID.BlueDungeon);
+        House(height, TileID.WoodBlock, WallID.Planked);
         for (int x = baseX - Build + 1; x < baseX + Build; x++)
         {
             SetTile(x, groundY, TileID.WoodBlock);
+            for (int y = groundY - height - 1; y < groundY; y++)
+            {
+                Tile wall = Main.tile[x, y];
+                wall.IsWallFullbright = true;
+            }
         }
 
-        // A solid gold partition the wand has half dissolved.
+        // A solid gold partition the wand has half dissolved: the lower part is see-through, the upper part still solid.
         for (int x = baseX - 1; x <= baseX + 1; x++)
         {
             for (int y = groundY - height; y < groundY; y++)
             {
                 SetTile(x, y, TileID.GoldBrick);
+                Tile gold = Main.tile[x, y];
+                gold.IsTileFullbright = true;
             }
         }
 
@@ -1160,19 +1190,23 @@ public class BuildersKitCapture : ModSystem
             Place(TileID.Banners, offset, groundY - height + 1);
             Place(TileID.Chandeliers, offset, groundY - height);
         }
-        Place(TileID.Bookcases, -10, groundY - 1);
-        Place(TileID.Tables, -5, groundY - 1);
-        Place(TileID.Lamps, -3, groundY - 1);
+        Place(TileID.Bookcases, -11, groundY - 1);
+        Place(TileID.Tables, -6, groundY - 1);
+        Place(TileID.Lamps, -4, groundY - 1);
         Place(TileID.Lamps, 6, groundY - 1);
         Place(TileID.Tables, 9, groundY - 1);
+        Place(TileID.Torches, -8, groundY - 7);
+        Place(TileID.Torches, 8, groundY - 7);
+        Place(TileID.Torches, -4, groundY - 10);
+        Place(TileID.Torches, 4, groundY - 10);
 
         object ghostSystem = GetSystem("BuildersKit.Common.GhostBlockSystem");
         Invoke(ghostSystem, "ApplyPulse", baseX, groundY - 3);
-        swing = true;
         lightGround = true;
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, ghostWandItemType);
-        Frame(player, 4f, -3f, 0f);
+        Frame(player, 3f, 0f, 0f);
+        walkX = player.position.X;
     }
 
     /// <summary>Lead candidate: a furnished workshop whose Player Near sensor is wired to a row of lit lamps.</summary>
@@ -1222,26 +1256,44 @@ public class BuildersKitCapture : ModSystem
     private void StageLodebreaker(Player player)
     {
         SetConfig("Radius", 14);
-        for (int x = baseX - 2; x <= baseX + 8; x++)
+        const int reach = 18;
+        const int chamberWidth = 12;
+        const int chamberHeight = 9;
+        int playerX = baseX - 5;
+        for (int x = baseX - reach; x <= baseX + reach; x++)
         {
-            double across = (x - (baseX + 3)) / 5.8;
-            int height = (int)Math.Round(8 * Math.Sqrt(Math.Max(0, 1 - across * across)));
-            for (int y = groundY - height; y < groundY; y++)
+            for (int y = groundY - 20; y <= groundY + 8; y++)
             {
-                int type = y == groundY - height ? TileID.Grass : y == groundY - height + 1 ? TileID.Dirt : TileID.Stone;
-                SetTile(x, y, type);
-                if (type != TileID.Stone)
-                {
-                    continue;
-                }
-                int pick = ((x * 31 + y * 17) ^ (x * y)) & 7;
-                if (pick >= 5 || x == baseX + 3)
-                {
-                    continue;
-                }
+                double dx = (x - (baseX + 1)) / (double)chamberWidth;
+                double dy = (groundY - 1 - y) / (double)chamberHeight;
+                bool air = y < groundY && dx * dx + dy * dy < 1.0;
                 Tile tile = Main.tile[x, y];
+                if (air)
+                {
+                    ClearTile(x, y);
+                    tile.WallType = WallID.Stone;
+                    tile.IsWallFullbright = true;
+                    continue;
+                }
+                SetTile(x, y, TileID.Stone);
+                tile.WallType = WallID.Stone;
+                tile.IsTileFullbright = true;
+                tile.IsWallFullbright = true;
+
+                // Veins only in the rock that touches the cavern, so the whole scene sits within the tool's reach.
+                bool nearAir = dx * dx + dy * dy < 1.35 && y < groundY;
+                int pick = ((x * 31 + y * 17) ^ (x * y)) & 7;
+                if (!nearAir || pick >= 3 || x == baseX + 3)
+                {
+                    continue;
+                }
                 if (x < baseX + 3)
                 {
+                    int away = (x - playerX) * (x - playerX) + (y - (groundY - 2)) * (y - (groundY - 2));
+                    if (away > 144)
+                    {
+                        continue;
+                    }
                     tile.TileType = (ushort)(pick % 2 == 0 ? TileID.Copper : TileID.Iron);
                     normalOres.Add(new TilePos(x, y));
                 }
@@ -1254,11 +1306,14 @@ public class BuildersKitCapture : ModSystem
                 }
             }
         }
-        FrameArea(baseX - 3, groundY - 10, baseX + 9, groundY);
-        Place(TileID.Torches, -6, groundY - 1);
+        FrameArea(baseX - reach, groundY - 20, baseX + reach, groundY + 8);
+        foreach (int offset in new[] { -9, -1, 6, 11 })
+        {
+            Place(TileID.Torches, offset, groundY - 1);
+        }
         Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
         Hold(player, lodebreakerItemType);
-        Frame(player, 3.4f, -5f, 1.5f);
+        Frame(player, 3f, -5f, 1.5f);
     }
 
     private void ApplyAmbientState()
@@ -1364,7 +1419,7 @@ public class BuildersKitCapture : ModSystem
         player.statMana = player.statManaMax;
         player.velocity = Vector2.Zero;
         player.direction = 1;
-        player.InfoAccMechShowWires = index != 3 && index != 1 && index != 5 && index != 6;
+        player.InfoAccMechShowWires = index == 0 || index == 4;
     }
 
     private int GhostCount()
