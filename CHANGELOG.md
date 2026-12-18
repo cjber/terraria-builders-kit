@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-18
+
 ### Added
 
 - Creature Logic Sensor: a wire sensor that pulses when hostile creatures, town NPCs, critters or bosses are in its area. Right click to change the filter, hammer to change the area (3x3 to 13x13), with its own pixel art.
