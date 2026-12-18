@@ -1082,7 +1082,7 @@ public class BuildersKitCapture : ModSystem
         Hold(player, ItemID.IronHammer);
         swing = true;
         lightGround = true;
-        Frame(player, 5f, -4f, 0f);
+        Frame(player, 4f, -4f, 0f);
         aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
     }
 
