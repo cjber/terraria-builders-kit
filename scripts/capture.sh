@@ -98,6 +98,7 @@ fifo=$save/gen.stdin
 client_pid=
 cleanup() {
   set +e
+  trap '' INT TERM
   trap - EXIT
   if [[ -n ${gen_pid:-} ]] && kill -0 "$gen_pid" 2>/dev/null; then
     printf 'exit\n' >&3 2>/dev/null
