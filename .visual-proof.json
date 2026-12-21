@@ -1,27 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "d812e2c1349303b31c94832bb740fdce55e51f4999bae4fd94c4619593c10f7d",
-  "digest_scheme": 3,
-  "source_commit": "faf284552ba442fb8fa9ec2e1476d8f152391aff",
+  "input_digest": "8ee66f2f60ab5dc0fc8d891a8ec687b64b6283e37503d18f2b34742308b68262",
+  "source_commit": "b467dc6caf325be19fe51423a2bc62c8c4857c51",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T18:06:59Z"
+    "finished_at": "2026-12-21T20:34:44Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T18:08:04Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-21T20:35:21Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Every item has an image: lightning rod, ghost block wand, creature sensor, logic sensors, activation paint, lodebreaker."
+      "note": "Six separate scenes show paint, lightning, both sensor types, ghosting and ore extraction."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/activation-paint.png",
       "kind": "capture",
-      "sha256": "088187f22622e46ae4ef8fac3d50ca23f27235e7b7cb04800c1d8917c32c761c",
+      "sha256": "7eef433655e543f66071b60bd22130b8c9d7e285a7bba7d21d273e1cbfa285df",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -30,14 +29,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Painted gold bricks read dark on the active half and bright on the actuated half in a lit wooden house."
+      "note": "The wand and two contrasting halves of the gold wall stand against intact timber."
     },
     {
       "path": "docs/screenshots/creature-sensor.png",
       "kind": "capture",
-      "sha256": "b0b0842bf197172e1ed53fbd1abccc8a61424cdf324455627e6203cba517eb14",
+      "sha256": "cc4ec7f77014f367a016c3c45f413cdc072a2366c4a186710d441bc2b86ab083",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,14 +46,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "A zombie stands inside the outlined 7x7 area of the lit Creature Logic Sensor while the Guide stands outside it; torch lit wooden house, nothing cut off."
+      "note": "The orange area contains the zombie and excludes the Guide. All boards are visible."
     },
     {
       "path": "docs/screenshots/ghost-block-wand.png",
       "kind": "capture",
-      "sha256": "e673016594b5ae8aa1756cf90e3510c353bdda80fb5d879b3c585950a295e845",
+      "sha256": "ec2236e14d5f5e8f87406d0937ef96e0c43fb3698d38f2fb14308997ec2d937a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -62,14 +63,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "A brick wall with a see-through ghost section the player stands inside, in daylight."
+      "note": "Lead. The walking player is visible through translucent brick between the two torches."
     },
     {
       "path": "docs/screenshots/lightning-rod.png",
       "kind": "capture",
-      "sha256": "b4e670471e6e88e4fe20ad24272609fd2a4cffc15d233d0d851317ecc41faebf",
+      "sha256": "c7f2cd1e2d5d77736c51a617d5d387162230035adcf6d0651dbb09ec18544f1c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -78,14 +80,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "A bolt hits the rod and damages a zombie beside it in a lit thunderstorm."
+      "note": "A clear strike hits the rod above the zombie. No floating foliage obscures the sky."
     },
     {
       "path": "docs/screenshots/lodebreaker.png",
       "kind": "capture",
-      "sha256": "a142b68b417908876ca15ed2f2fae1d21e11033d020f526e25261d12928bcfe3",
+      "sha256": "9211b7060e1ea22716e57fd5b11ccf784fcefb5f7b9a3046d097488ab8c3e70b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -94,14 +97,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Copper and iron ore breaks up on one side while actuated ore stays on the other, in a torch lit cave."
+      "note": "Flying fragments on the left contrast with the untouched actuated seam on the right."
     },
     {
       "path": "docs/screenshots/logic-sensors.png",
       "kind": "capture",
-      "sha256": "f26508f7bb4cdffb24d436261c8611edc103c53c4e27fd505569f911136a4713",
+      "sha256": "91deea302baaab979a813ae4de366ef8ac4456f981238c8d7c9a68757df94534",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -110,9 +114,10 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "The Player Above sensor area is outlined around the player with a Player Near sensor to the right; outline fully in frame, torch lit."
+      "note": "The yellow detection area frames the player against a continuous wood wall."
     },
     {
       "path": "media/icon-400.png",
@@ -121,7 +126,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "The Lodebreaker pickaxe sprite on a flat navy square, 400 px."
+      "note": "The gold rim, blue gem and angled handle read clearly on the navy square at 64 pixels."
     }
   ]
 }
