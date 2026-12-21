@@ -95,7 +95,7 @@ public sealed class GhostBlockSystem : ModSystem
             return;
         int ghostType = ModContent.TileType<GhostBlock>();
         List<GhostTileData> restored = null!;
-        List<GhostTileData> discarded = null!;
+        List<GhostTileData> removed = null!;
         foreach (var kv in ghosts)
         {
             GhostTileData data = kv.Value;
@@ -110,13 +110,14 @@ public sealed class GhostBlockSystem : ModSystem
                 (restored ??= new List<GhostTileData>()).Add(data);
             }
             if (action == RestoreAction.Restore || action == RestoreAction.Discard)
-                (discarded ??= new List<GhostTileData>()).Add(data);
+                (removed ??= new List<GhostTileData>()).Add(data);
         }
-        if (discarded == null)
+        if (removed == null)
             return;
-        for (int i = 0; i < discarded.Count; i++)
-            ghosts.Remove(new Point16(discarded[i].X, discarded[i].Y));
-        BuildersKitMod.Instance.Logger.Info($"Ghost expiry: restored {restored?.Count ?? 0}, discarded {discarded.Count}; remaining {ghosts.Count}");
+        for (int i = 0; i < removed.Count; i++)
+            ghosts.Remove(new Point16(removed[i].X, removed[i].Y));
+        int restoredCount = restored?.Count ?? 0;
+        BuildersKitMod.Instance.Logger.Info($"Ghost expiry: restored {restoredCount}, discarded {GhostLogic.DiscardedCount(removed.Count, restoredCount)}; remaining {ghosts.Count}");
         if (Main.netMode == NetmodeID.Server)
         {
             if (restored != null)
@@ -124,7 +125,7 @@ public sealed class GhostBlockSystem : ModSystem
                 for (int i = 0; i < restored.Count; i++)
                     NetMessage.SendTileSquare(-1, restored[i].X, restored[i].Y);
             }
-            BuildersKitMod.BroadcastGhostRemoved(discarded);
+            BuildersKitMod.BroadcastGhostRemoved(removed);
         }
         else if (restored != null)
         {

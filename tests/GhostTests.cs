@@ -104,6 +104,12 @@ internal static class GhostTests
         Check("expired slot replaced by another tile is discarded", GhostLogic.DecideRestore(true, 1, 5, 1000, 1001) == RestoreAction.Discard);
         Check("occupied replaced slot is still discarded", GhostLogic.DecideRestore(true, 1, 5, 1000, 1001, occupied: true) == RestoreAction.Discard);
 
+        // Discarded ghost count on expiry
+        Check("discarded count is zero when every expired ghost restores", GhostLogic.DiscardedCount(3, 3) == 0);
+        Check("discarded count equals removed when every expired ghost is discarded", GhostLogic.DiscardedCount(3, 0) == 3);
+        Check("discarded count subtracts restored ghosts from removed ghosts", GhostLogic.DiscardedCount(5, 2) == 3);
+        Check("discarded count is zero when nothing expired", GhostLogic.DiscardedCount(0, 0) == 0);
+
         // Player and town NPC boxes over tiles
         Check("box standing on top of a tile does not overlap it", !GhostLogic.TileOverlapsBox(10, 20, 160f, 278f, 180f, 320f));
         Check("box inside a tile overlaps it", GhostLogic.TileOverlapsBox(10, 20, 160f, 300f, 180f, 342f));

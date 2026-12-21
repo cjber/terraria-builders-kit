@@ -80,6 +80,8 @@ public static class GhostLogic
 
     public static bool IsExpired(long expiresAtTick, long nowTick) => nowTick >= expiresAtTick;
 
+    public static int DiscardedCount(int removed, int restored) => removed - restored;
+
     public static bool ShouldRefreshExpiry(long existingExpiresAt, long newExpiresAt) => existingExpiresAt != newExpiresAt;
 
     public static int RemainingSeconds(long expiresAtTick, long nowTick)
