@@ -755,12 +755,12 @@ public class BuildersKitCapture : ModSystem
         SetConfig("ShowAreaMessages", true);
         SetConfig("ShowAreaPreview", true);
         SetConfig("EnableLightningRod", true);
-        SetConfig("AttractNaturalLightning", true);
+        // A natural flash can put the rod on cooldown just before the scripted wire pulse.
+        SetConfig("AttractNaturalLightning", false);
         SetConfig("WireTriggersStrike", true);
         SetConfig("StrikeDamage", 100);
         SetConfig("StrikeRadiusTiles", 8);
         SetConfig("CooldownTicks", 60);
-        SetConfig("AttractRangeTiles", 60);
         SetConfig("StrikeKnockback", 4);
         SetConfig("ElectrifiedSeconds", 4);
         SetConfig("EnableGhostBlockWand", true);
@@ -1246,6 +1246,13 @@ public class BuildersKitCapture : ModSystem
 
     private bool ValidateLightningGeometry()
     {
+        int boltType = ModContent.Find<ModProjectile>("BuildersKit", "LightningBoltProjectile").Type;
+        if (!Main.projectile.Any(p => p.active && p.type == boltType))
+        {
+            Fail("lightning scene has no active bolt");
+            return false;
+        }
+
         for (int x = snapLeft; x <= snapRight; x++)
         {
             int surface = groundY - Math.Max(0, 6 - Math.Abs(x - rodX));
