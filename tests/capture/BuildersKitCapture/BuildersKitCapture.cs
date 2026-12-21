@@ -22,7 +22,7 @@ namespace BuildersKitCapture;
 public readonly record struct TilePos(int X, int Y);
 
 /// <summary>
-/// Test-only client screenshot helper for scripts/capture.sh. It stages five scenes on a natural wooded
+/// Test-only client screenshot helper for scripts/capture.sh. It stages six scenes on a natural wooded
 /// site in a fresh world, drives the real game, and saves the game backbuffer as PNGs. It only runs when
 /// BUILDERS_KIT_CAPTURE=1 is set and is never included in the Builder's Kit mod package.
 /// </summary>
@@ -34,6 +34,10 @@ public class BuildersKitCapture : ModSystem
     // Half the width of the flat, tree-free build area, and the tree-free margin around it.
     private const int Build = 13;
     private const int Margin = 3;
+
+    // Half-width and height above ground of the sky cleared and reframed for the lightning shot.
+    private const int ClearReach = 24;
+    private const int ClearAbove = 36;
 
     // Share of the frame height above the ground line, which leaves only a few daylit tiles below it.
     private const float GroundLine = 0.83f;
@@ -48,8 +52,9 @@ public class BuildersKitCapture : ModSystem
         "creature-sensor.png",
     };
 
-    // The shots one launch takes, as indexes into ShotFiles.
-    private int[] order = { 0, 1, 2, 3, 4, 5 };
+    // The shots one launch takes, as indexes into ShotFiles. Lightning runs first so earlier house
+    // tiles cannot linger in its cleared sky.
+    private readonly int[] order = { 2, 0, 1, 3, 4, 5 };
 
     private readonly List<TilePos> normalOres = new();
     private readonly List<TilePos> keptOres = new();
@@ -377,6 +382,10 @@ public class BuildersKitCapture : ModSystem
             return;
         }
         waitingForSave = false;
+        if (shotIndex == 2 && !ValidateLightningGeometry())
+        {
+            return;
+        }
         string path = Path.Combine(captureDir, pendingFile);
         try
         {
@@ -599,9 +608,10 @@ public class BuildersKitCapture : ModSystem
 
     private void TakeSnapshot()
     {
-        snapLeft = Math.Max(1, baseX - Build - Margin - 2);
-        snapRight = Math.Min(Main.maxTilesX - 2, baseX + Build + Margin + 2);
-        snapTop = Math.Max(1, groundY - 36);
+        // Covers the build area and the wider lightning clearance so other shots restore the natural woods.
+        snapLeft = Math.Max(1, baseX - ClearReach);
+        snapRight = Math.Min(Main.maxTilesX - 2, baseX + ClearReach);
+        snapTop = Math.Max(1, groundY - ClearAbove);
         snapBottom = Math.Min(Main.maxTilesY - 2, groundY + 10);
         snapshot.Clear();
         for (int x = snapLeft; x <= snapRight; x++)
@@ -1141,6 +1151,13 @@ public class BuildersKitCapture : ModSystem
 
     private void SetupLightning(Player player)
     {
+        for (int x = snapLeft; x <= snapRight; x++)
+        {
+            for (int y = snapTop; y < groundY; y++)
+            {
+                ClearTile(x, y);
+            }
+        }
         int hillCenter = baseX + 1;
         for (int x = hillCenter - 5; x <= hillCenter + 5; x++)
         {
@@ -1164,7 +1181,7 @@ public class BuildersKitCapture : ModSystem
             tile.IsActuated = false;
             tile.RedWire = false;
         }
-        WorldGen.RangeFrame(baseX - Build, groundY - 12, baseX + Build, groundY + 1);
+        WorldGen.RangeFrame(snapLeft, snapTop, snapRight, groundY + 1);
 
         int enemyX = rodX + 5;
         int enemyGround = TopSolidY(enemyX);
@@ -1188,6 +1205,31 @@ public class BuildersKitCapture : ModSystem
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, lightningRodItemType);
         Frame(player, 3f, -9f, 0f);
+    }
+
+    private bool ValidateLightningGeometry()
+    {
+        for (int x = snapLeft; x <= snapRight; x++)
+        {
+            int surface = groundY - Math.Max(0, 6 - Math.Abs(x - rodX));
+            for (int y = snapTop; y < groundY; y++)
+            {
+                int expected = -1;
+                if (y >= surface)
+                    expected = y == surface ? TileID.Grass : TileID.Dirt;
+                else if (x == rodX && y >= rodTopY)
+                    expected = lightningRodTileType;
+
+                Tile tile = Main.tile[x, y];
+                int actual = tile.HasTile ? tile.TileType : -1;
+                if (actual != expected || tile.WallType != WallID.None)
+                {
+                    Fail($"lightning scene at ({x},{y}) has tile {actual}, wall {tile.WallType}, expected tile {expected} without a wall");
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /// <summary>A brick wall standing in the open forest, with a round hole of ghost blocks the player walks through.</summary>
