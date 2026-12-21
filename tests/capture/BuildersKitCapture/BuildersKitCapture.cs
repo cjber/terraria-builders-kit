@@ -207,6 +207,13 @@ public class BuildersKitCapture : ModSystem
 
     private bool Staging => active && !done && !Main.dedServ && !Main.gameMenu && hasCameraFocus;
 
+    public override void ModifyTimeRate(ref double timeRate, ref double tileUpdateRate, ref double eventUpdateRate)
+    {
+        // Stop plants growing on the cleared grass between staging and the lightning strike.
+        if (Staging && shotIndex == 2)
+            tileUpdateRate = 0;
+    }
+
     public override void ModifyScreenPosition()
     {
         // The game zooms about the screen centre, so the unzoomed view is centred on the focus.
