@@ -88,6 +88,8 @@ public class BuildersKitCapture : ModSystem
     private int creatureSensorX;
     private int creatureSensorY;
     private bool hasCreatureSensor;
+    private int houseInteriorHeight;
+    private int houseWallType;
     private Type creatureEntityType;
     private int creatureTileType;
     private Vector2 enemyHome;
@@ -393,6 +395,10 @@ public class BuildersKitCapture : ModSystem
         {
             return;
         }
+        if ((shotIndex == 0 || shotIndex == 1 || shotIndex == 5) && !ValidateHouseWall())
+        {
+            return;
+        }
         string path = Path.Combine(captureDir, pendingFile);
         try
         {
@@ -486,6 +492,7 @@ public class BuildersKitCapture : ModSystem
         }
         hasCameraFocus = true;
         Lighting.Clear();
+        Main.renderNow = true;
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}, ghosts={GhostCount()}");
     }
 
@@ -547,20 +554,17 @@ public class BuildersKitCapture : ModSystem
                 Main.npc[i].active = false;
             }
         }
-        if (shotIndex != 2 && shotIndex != 4)
+        // Tile removal while staging leaves dust and gore piles that would sit in the frame.
+        for (int i = 0; i < Main.dust.Length; i++)
         {
-            // Tile removal while staging leaves dust and gore piles that would sit in the frame.
-            for (int i = 0; i < Main.dust.Length; i++)
+            if (Main.dust[i].active)
             {
-                if (Main.dust[i].active && Main.dust[i].type != DustID.Ghost && Main.dust[i].type != DustID.Paint)
-                {
-                    Main.dust[i].active = false;
-                }
+                Main.dust[i].active = false;
             }
-            for (int i = 0; i < Main.gore.Length; i++)
-            {
-                Main.gore[i].active = false;
-            }
+        }
+        for (int i = 0; i < Main.gore.Length; i++)
+        {
+            Main.gore[i].active = false;
         }
         for (int i = 0; i < Main.item.Length; i++)
         {
@@ -956,6 +960,8 @@ public class BuildersKitCapture : ModSystem
     /// <summary>A walled room that fills the build area, with a two-tile roof and an open floor on the grass.</summary>
     private void House(int interiorHeight, int tileType, int wallType)
     {
+        houseInteriorHeight = interiorHeight;
+        houseWallType = wallType;
         for (int x = baseX - Build; x <= baseX + Build; x++)
         {
             for (int y = groundY - interiorHeight - 2; y < groundY; y++)
@@ -969,6 +975,13 @@ public class BuildersKitCapture : ModSystem
                 {
                     Main.tile[x, y].WallType = (ushort)wallType;
                 }
+            }
+        }
+        for (int x = baseX - Build + 1; x < baseX + Build; x++)
+        {
+            for (int y = groundY - interiorHeight; y < groundY; y++)
+            {
+                WorldGen.SquareWallFrame(x, y, true);
             }
         }
     }
@@ -1212,6 +1225,23 @@ public class BuildersKitCapture : ModSystem
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, lightningRodItemType);
         Frame(player, 3f, -9f, 0f);
+    }
+
+    private bool ValidateHouseWall()
+    {
+        for (int x = baseX - Build + 1; x < baseX + Build; x++)
+        {
+            for (int y = groundY - houseInteriorHeight; y < groundY; y++)
+            {
+                ushort wall = Main.tile[x, y].WallType;
+                if (wall != houseWallType)
+                {
+                    Fail($"house wall missing at ({x},{y}): wall {wall}, expected {houseWallType}");
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private bool ValidateLightningGeometry()
