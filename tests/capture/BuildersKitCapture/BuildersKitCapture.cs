@@ -309,6 +309,7 @@ public class BuildersKitCapture : ModSystem
                 UpdateStaticShot(50);
                 break;
             case 1:
+            case 5:
                 UpdateStaticShot(55);
                 break;
             case 2:
@@ -492,7 +493,6 @@ public class BuildersKitCapture : ModSystem
         }
         hasCameraFocus = true;
         Lighting.Clear();
-        Main.renderNow = true;
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}, ghosts={GhostCount()}");
     }
 
