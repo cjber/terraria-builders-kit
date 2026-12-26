@@ -94,7 +94,7 @@ public class BuildersKitCapture : ModSystem
     private int creatureTileType;
     private Vector2 enemyHome;
     private Vector2 guideHome;
-    private Vector2 aimTile;
+    private Point aimTile;
     private object config;
     private Type nearEntityType;
     private int activationPaintBrushType;
@@ -254,7 +254,7 @@ public class BuildersKitCapture : ModSystem
             // Dirt under the floor and the shot's subject stay unlit in daylight otherwise.
             for (int x = baseX - 14; x <= baseX + 14; x += 2)
             {
-                for (int y = groundY; y <= groundY + 3; y++)
+                for (int y = shotIndex == 2 ? HillSurface(x) + 1 : groundY; y <= groundY + 3; y++)
                 {
                     Lighting.AddLight(x, y, 0.9f, 0.9f, 0.9f);
                 }
@@ -1014,6 +1014,7 @@ public class BuildersKitCapture : ModSystem
         object paintSystem = GetSystem("BuildersKit.Common.ActivationPaintSystem");
         for (int col = 0; col < 12; col++)
         {
+            SetTile(panelLeft + col, groundY, TileID.Dirt);
             for (int y = groundY - 7; y < groundY; y++)
             {
                 SetTile(panelLeft + col, y, TileID.GoldBrick);
@@ -1023,10 +1024,7 @@ public class BuildersKitCapture : ModSystem
                     tile.HasActuator = true;
                     tile.IsActuated = true;
                 }
-                if ((col + y) % 2 == 0)
-                {
-                    Invoke(paintSystem, "SetPaintedLocal", panelLeft + col, y, true);
-                }
+                Invoke(paintSystem, "SetPaintedLocal", panelLeft + col, y, true);
             }
         }
         FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
@@ -1097,7 +1095,11 @@ public class BuildersKitCapture : ModSystem
         int nearY = groundY - 1;
         PlaceNearSensor(nearX, nearY);
         object sensorSystem = GetSystem("BuildersKit.Common.SensorPresetSystem");
-        Invoke(sensorSystem, "RequestCycle", aboveX, aboveY, 0, false);
+        // Three hammer hits: 3x10, 1x10, 5x5.
+        for (int hit = 0; hit < 3; hit++)
+        {
+            Invoke(sensorSystem, "RequestCycle", aboveX, aboveY, 0, false);
+        }
         Invoke(sensorSystem, "RequestCycle", nearX, nearY, 0, false);
 
         FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
@@ -1112,8 +1114,9 @@ public class BuildersKitCapture : ModSystem
         Hold(player, ItemID.IronHammer);
         swing = true;
         lightGround = true;
-        Frame(player, 4f, -4f, 0f);
-        aimTile = new Vector2(aboveX * 16f + 8f, aboveY * 16f + 8f);
+        // Beside the sensor, still inside its area, so the sensor itself stays in view.
+        Frame(player, 4f, -5.3f, 0f);
+        aimTile = new Point(aboveX, aboveY);
     }
 
     private int SpawnPinned(int npcType, int tileX, bool noGravity, out Vector2 home)
@@ -1166,7 +1169,7 @@ public class BuildersKitCapture : ModSystem
         swing = true;
         lightGround = true;
         Frame(player, 4f, -3f, 2f);
-        aimTile = new Vector2(sensorX * 16f + 8f, sensorY * 16f + 8f);
+        aimTile = new Point(sensorX, sensorY);
     }
 
     private void SetupLightning(Player player)
@@ -1182,7 +1185,7 @@ public class BuildersKitCapture : ModSystem
         for (int x = hillCenter - 5; x <= hillCenter + 5; x++)
         {
             int height = 6 - Math.Abs(x - hillCenter);
-            for (int y = groundY - height; y < groundY; y++)
+            for (int y = groundY - height; y <= groundY; y++)
             {
                 SetTile(x, y, y == groundY - height ? TileID.Grass : TileID.Dirt);
             }
@@ -1224,7 +1227,14 @@ public class BuildersKitCapture : ModSystem
         }
         Wear(player, ItemID.GoldHelmet, ItemID.GoldChainmail, ItemID.GoldGreaves);
         Hold(player, lightningRodItemType);
-        Frame(player, 3f, -9f, 0f);
+        lightGround = true;
+        Frame(player, 3.4f, -6f, 1.5f);
+    }
+
+    /// <summary>The y of the grass on the lightning scene's hill, or of the flat ground beside it.</summary>
+    private int HillSurface(int x)
+    {
+        return groundY - Math.Max(0, 6 - Math.Abs(x - rodX));
     }
 
     private bool ValidateHouseWall()
@@ -1255,7 +1265,7 @@ public class BuildersKitCapture : ModSystem
 
         for (int x = snapLeft; x <= snapRight; x++)
         {
-            int surface = groundY - Math.Max(0, 6 - Math.Abs(x - rodX));
+            int surface = HillSurface(x);
             for (int y = snapTop; y < groundY; y++)
             {
                 int expected = -1;
@@ -1418,7 +1428,6 @@ public class BuildersKitCapture : ModSystem
         {
             return;
         }
-        player.InfoAccMechShowWires = shotIndex == 0 || shotIndex == 4;
         player.statLife = player.statLifeMax2;
         player.statMana = player.statManaMax2;
         player.immune = true;
@@ -1426,11 +1435,9 @@ public class BuildersKitCapture : ModSystem
         player.immuneTime = 2;
         if (shotIndex == 1 || shotIndex == 5)
         {
-            // The sensor outline follows the (hidden) cursor, which hovers the Player Above Logic Sensor.
-            Main.mouseX = (int)(aimTile.X - Main.screenPosition.X);
-            Main.mouseY = (int)(aimTile.Y - Main.screenPosition.Y);
-            PlayerInput.MouseX = Main.mouseX;
-            PlayerInput.MouseY = Main.mouseY;
+            // The sensor outline follows the targeted tile, here the scene's sensor.
+            Player.tileTargetX = aimTile.X;
+            Player.tileTargetY = aimTile.Y;
         }
         if ((shotIndex == 2 || shotIndex == 5) && enemyIndex >= 0 && enemyIndex < Main.npc.Length)
         {
