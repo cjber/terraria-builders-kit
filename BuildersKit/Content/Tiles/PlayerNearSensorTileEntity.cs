@@ -95,7 +95,7 @@ public class PlayerNearSensorTileEntity : ModTileEntity
         {
             return;
         }
-        SensorRuntime.Trip(Position.X, Position.Y);
+        SensorRuntime.QueueTrip(Position);
     }
 
     public override void SaveData(TagCompound tag)
@@ -104,7 +104,10 @@ public class PlayerNearSensorTileEntity : ModTileEntity
         {
             tag["preset"] = (int)Preset;
         }
-        tag["on"] = On;
+        if (initialized)
+        {
+            tag["on"] = On;
+        }
     }
 
     public override void LoadData(TagCompound tag)

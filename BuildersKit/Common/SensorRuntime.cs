@@ -11,47 +11,50 @@ namespace BuildersKit.Common;
 
 public static class SensorRuntime
 {
-    private static readonly List<Point16> PendingTrips = new List<Point16>();
+    private static readonly Queue<Point16> PendingTrips = new Queue<Point16>();
 
     public static void QueueTrip(Point16 position)
     {
-        PendingTrips.Add(position);
+        PendingTrips.Enqueue(position);
     }
 
+    // Tripping a wire can remove tile entities and must not run inside another trip, so pulses wait until every
+    // tile entity has updated. tModLoader calls PostGlobalUpdate only on each type's template, never on placed ones.
     public static void FlushTrips()
     {
-        if (PendingTrips.Count == 0)
+        while (PendingTrips.TryDequeue(out Point16 position))
         {
-            return;
+            Trip(position.X, position.Y);
         }
-        // Wiring can remove entities mid-enumeration, so pulses wait until all tile entities updated;
-        // PostGlobalUpdate runs on each type's template instance rather than placed entities.
-        for (int i = 0; i < PendingTrips.Count; i++)
-        {
-            Trip(PendingTrips[i].X, PendingTrips[i].Y);
-        }
+    }
+
+    public static void ClearTrips()
+    {
         PendingTrips.Clear();
     }
 
-    public static void Trip(int x, int y)
+    private static void Trip(int x, int y)
     {
-        if (!WorldGen.InWorld(x, y))
-        {
-            return;
-        }
         Tile tile = Main.tile[x, y];
-        if (!tile.HasTile)
-        {
-            return;
-        }
-        int tileType = tile.TileType;
-        if (tileType != ModContent.TileType<CreatureSensorTile>() && tileType != ModContent.TileType<PlayerNearSensorTile>())
-        {
-            return;
-        }
+        bool sensorPresent = tile.HasTile
+            && (tile.TileType == ModContent.TileType<CreatureSensorTile>() || tile.TileType == ModContent.TileType<PlayerNearSensorTile>());
         Wiring.blockPlayerTeleportationForOneIteration = true;
-        Wiring.HitSwitchAndSync(x, y);
-        Wiring.blockPlayerTeleportationForOneIteration = false;
+        try
+        {
+            if (sensorPresent)
+            {
+                Wiring.HitSwitchAndSync(x, y);
+            }
+            else
+            {
+                // The sensor was removed while lit: its wire still needs the off pulse.
+                Wiring.TripWire(x, y, 1, 1);
+            }
+        }
+        finally
+        {
+            Wiring.blockPlayerTeleportationForOneIteration = false;
+        }
     }
 
     public static void HitSensorTile(int i, int j)

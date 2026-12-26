@@ -40,6 +40,7 @@ public class SensorPresetSystem : ModSystem
 
     public override void ClearWorld()
     {
+        SensorRuntime.ClearTrips();
         abovePresets.Clear();
     }
 

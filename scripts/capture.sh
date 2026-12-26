@@ -106,7 +106,7 @@ cleanup() {
     kill "$gen_pid" 2>/dev/null
     wait "$gen_pid" 2>/dev/null
   fi
-  exec 3>&- 2>/dev/null
+  exec 3>&-
   rm -f "$fifo"
   if [[ -n $client_pid ]]; then
     kill -- -"$client_pid" 2>/dev/null
@@ -269,7 +269,7 @@ done
 kill -- -"$client_pid" 2>/dev/null || true
 wait "$client_pid" 2>/dev/null || true
 client_pid=
-exec 3>&- 2>/dev/null || true
+exec 3>&-
 rm -f "$fifo"
 
 python3 - "$out" <<'PY'

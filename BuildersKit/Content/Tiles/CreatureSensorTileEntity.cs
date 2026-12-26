@@ -101,7 +101,7 @@ public class CreatureSensorTileEntity : ModTileEntity
         {
             return;
         }
-        SensorRuntime.Trip(Position.X, Position.Y);
+        SensorRuntime.QueueTrip(Position);
     }
 
     public override void SaveData(TagCompound tag)
@@ -114,7 +114,10 @@ public class CreatureSensorTileEntity : ModTileEntity
         {
             tag["filter"] = (int)Filter;
         }
-        tag["on"] = On;
+        if (initialized)
+        {
+            tag["on"] = On;
+        }
     }
 
     public override void LoadData(TagCompound tag)
