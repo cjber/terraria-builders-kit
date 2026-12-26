@@ -69,6 +69,11 @@ public class CreatureSensorTile : ModTile
         }
     }
 
+    public override void HitSwitch(int i, int j)
+    {
+        SensorRuntime.HitSensorTile(i, j);
+    }
+
     public override void ReplaceTile(int i, int j, int targetType, int targetStyle)
     {
         ModContent.GetInstance<CreatureSensorTileEntity>().Kill(i, j);

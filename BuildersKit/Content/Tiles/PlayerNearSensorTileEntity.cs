@@ -17,7 +17,6 @@ public class PlayerNearSensorTileEntity : ModTileEntity
     public bool On { get; private set; }
 
     private bool initialized;
-    private bool pendingTrip;
 
     public override bool IsTileValidForEntity(int x, int y)
     {
@@ -47,7 +46,7 @@ public class PlayerNearSensorTileEntity : ModTileEntity
         {
             if (On)
             {
-                SetState(false, trip: false);
+                SetState(false, trip: true);
             }
             return;
         }
@@ -81,28 +80,13 @@ public class PlayerNearSensorTileEntity : ModTileEntity
         }
         if (trip && Main.netMode != NetmodeID.MultiplayerClient)
         {
-            pendingTrip = true;
+            SensorRuntime.QueueTrip(Position);
         }
     }
 
     public override void PostGlobalUpdate()
     {
-        if (!pendingTrip)
-        {
-            return;
-        }
-        pendingTrip = false;
-        if (!IsTileValidForEntity(Position.X, Position.Y))
-        {
-            return;
-        }
-        Wiring.blockPlayerTeleportationForOneIteration = true;
-        Wiring.HitSwitch(Position.X, Position.Y);
-        Wiring.blockPlayerTeleportationForOneIteration = false;
-        if (Main.netMode == NetmodeID.Server)
-        {
-            NetMessage.SendData(MessageID.HitSwitch, -1, -1, null, Position.X, Position.Y);
-        }
+        SensorRuntime.FlushTrips();
     }
 
     public override void OnKill()
@@ -111,13 +95,7 @@ public class PlayerNearSensorTileEntity : ModTileEntity
         {
             return;
         }
-        Wiring.blockPlayerTeleportationForOneIteration = true;
-        Wiring.HitSwitch(Position.X, Position.Y);
-        Wiring.blockPlayerTeleportationForOneIteration = false;
-        if (Main.netMode == NetmodeID.Server)
-        {
-            NetMessage.SendData(MessageID.HitSwitch, -1, -1, null, Position.X, Position.Y);
-        }
+        SensorRuntime.Trip(Position.X, Position.Y);
     }
 
     public override void SaveData(TagCompound tag)
@@ -126,6 +104,7 @@ public class PlayerNearSensorTileEntity : ModTileEntity
         {
             tag["preset"] = (int)Preset;
         }
+        tag["on"] = On;
     }
 
     public override void LoadData(TagCompound tag)
@@ -140,9 +119,8 @@ public class PlayerNearSensorTileEntity : ModTileEntity
             }
         }
         Preset = (byte)SensorGeometry.NormalizePlayerNearPreset(preset);
-        initialized = false;
-        pendingTrip = false;
-        On = false;
+        initialized = tag.ContainsKey("on");
+        On = initialized && tag.GetBool("on");
     }
 
     public override void NetSend(BinaryWriter writer)
@@ -156,6 +134,5 @@ public class PlayerNearSensorTileEntity : ModTileEntity
         Preset = (byte)SensorGeometry.NormalizePlayerNearPreset(reader.ReadByte());
         On = reader.ReadBoolean();
         initialized = true;
-        pendingTrip = false;
     }
 }

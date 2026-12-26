@@ -19,7 +19,6 @@ public class CreatureSensorTileEntity : ModTileEntity
     public bool On { get; private set; }
 
     private bool initialized;
-    private bool pendingTrip;
 
     public override bool IsTileValidForEntity(int x, int y)
     {
@@ -53,7 +52,7 @@ public class CreatureSensorTileEntity : ModTileEntity
         {
             if (On)
             {
-                SetState(false, trip: false);
+                SetState(false, trip: true);
             }
             return;
         }
@@ -87,28 +86,13 @@ public class CreatureSensorTileEntity : ModTileEntity
         }
         if (trip && Main.netMode != NetmodeID.MultiplayerClient)
         {
-            pendingTrip = true;
+            SensorRuntime.QueueTrip(Position);
         }
     }
 
     public override void PostGlobalUpdate()
     {
-        if (!pendingTrip)
-        {
-            return;
-        }
-        pendingTrip = false;
-        if (!IsTileValidForEntity(Position.X, Position.Y))
-        {
-            return;
-        }
-        Wiring.blockPlayerTeleportationForOneIteration = true;
-        Wiring.HitSwitch(Position.X, Position.Y);
-        Wiring.blockPlayerTeleportationForOneIteration = false;
-        if (Main.netMode == NetmodeID.Server)
-        {
-            NetMessage.SendData(MessageID.HitSwitch, -1, -1, null, Position.X, Position.Y);
-        }
+        SensorRuntime.FlushTrips();
     }
 
     public override void OnKill()
@@ -117,13 +101,7 @@ public class CreatureSensorTileEntity : ModTileEntity
         {
             return;
         }
-        Wiring.blockPlayerTeleportationForOneIteration = true;
-        Wiring.HitSwitch(Position.X, Position.Y);
-        Wiring.blockPlayerTeleportationForOneIteration = false;
-        if (Main.netMode == NetmodeID.Server)
-        {
-            NetMessage.SendData(MessageID.HitSwitch, -1, -1, null, Position.X, Position.Y);
-        }
+        SensorRuntime.Trip(Position.X, Position.Y);
     }
 
     public override void SaveData(TagCompound tag)
@@ -136,6 +114,7 @@ public class CreatureSensorTileEntity : ModTileEntity
         {
             tag["filter"] = (int)Filter;
         }
+        tag["on"] = On;
     }
 
     public override void LoadData(TagCompound tag)
@@ -151,9 +130,8 @@ public class CreatureSensorTileEntity : ModTileEntity
         }
         Preset = (byte)CreatureSensorRules.NormalizeSize(preset);
         Filter = tag.ContainsKey("filter") ? CreatureSensorRules.NormalizeFilter(Convert.ToInt32(tag["filter"])) : CreatureFilter.Hostile;
-        initialized = false;
-        pendingTrip = false;
-        On = false;
+        initialized = tag.ContainsKey("on");
+        On = initialized && tag.GetBool("on");
     }
 
     public override void NetSend(BinaryWriter writer)
@@ -169,6 +147,5 @@ public class CreatureSensorTileEntity : ModTileEntity
         Filter = CreatureSensorRules.NormalizeFilter(reader.ReadByte());
         On = reader.ReadBoolean();
         initialized = true;
-        pendingTrip = false;
     }
 }
