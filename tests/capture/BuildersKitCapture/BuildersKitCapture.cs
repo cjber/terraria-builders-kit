@@ -235,6 +235,16 @@ public class BuildersKitCapture : ModSystem
         }
     }
 
+    public override void PreUpdatePlayers()
+    {
+        // The sensor outline follows the tile under the cursor, here the scene's sensor.
+        if (Staging && (shotIndex == 1 || shotIndex == 5))
+        {
+            Main.mouseX = (int)(aimTile.X * 16 + 8 - Main.screenPosition.X);
+            Main.mouseY = (int)(aimTile.Y * 16 + 8 - Main.screenPosition.Y);
+        }
+    }
+
     public override void PostUpdateInput()
     {
         // Hold the held item mid-swing so a player can see the tool in the character's hand.
@@ -1441,12 +1451,6 @@ public class BuildersKitCapture : ModSystem
         player.immune = true;
         player.immuneNoBlink = true;
         player.immuneTime = 2;
-        if (shotIndex == 1 || shotIndex == 5)
-        {
-            // The sensor outline follows the targeted tile, here the scene's sensor.
-            Player.tileTargetX = aimTile.X;
-            Player.tileTargetY = aimTile.Y;
-        }
         if ((shotIndex == 2 || shotIndex == 5) && enemyIndex >= 0 && enemyIndex < Main.npc.Length)
         {
             NPC npc = Main.npc[enemyIndex];
