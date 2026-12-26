@@ -61,8 +61,9 @@ public class SensorPresetSystem : ModSystem
         {
             return;
         }
-        int tileX = (int)(Main.MouseWorld.X / SensorGeometry.TileSize);
-        int tileY = (int)(Main.MouseWorld.Y / SensorGeometry.TileSize);
+        // Main.MouseWorld is not converted for world zoom during PostDrawTiles, so use the update-time target instead.
+        int tileX = Player.tileTargetX;
+        int tileY = Player.tileTargetY;
         if (!TryGetSensorInfo(tileX, tileY, out byte kind, out byte preset))
         {
             return;
