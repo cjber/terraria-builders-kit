@@ -9,6 +9,7 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
+using Terraria.GameContent.Tile_Entities;
 using Terraria.GameInput;
 using Terraria.Graphics;
 using Terraria.ID;
@@ -498,6 +499,7 @@ public class BuildersKitCapture : ModSystem
 
     private void CleanupPreviousShot()
     {
+        TELogicSensor.Kill(aimTile.X, aimTile.Y);
         if (hasNearSensor && nearEntityType != null)
         {
             object entity = GetContentInstance(nearEntityType);
@@ -1024,7 +1026,11 @@ public class BuildersKitCapture : ModSystem
                     tile.HasActuator = true;
                     tile.IsActuated = true;
                 }
-                Invoke(paintSystem, "SetPaintedLocal", panelLeft + col, y, true);
+                // The top three rows stay unpainted, to compare against.
+                if (y >= groundY - 4)
+                {
+                    Invoke(paintSystem, "SetPaintedLocal", panelLeft + col, y, true);
+                }
             }
         }
         FrameArea(baseX - Build, groundY - height - 3, baseX + Build, groundY);
@@ -1090,6 +1096,8 @@ public class BuildersKitCapture : ModSystem
         above.TileType = (ushort)TileID.LogicSensor;
         above.TileFrameX = 0;
         above.TileFrameY = 36;
+        // A real entity, so the sensor lights up for the player in its area.
+        ((TELogicSensor)TileEntity.ByID[TELogicSensor.Place(aboveX, aboveY)]).FigureCheckState();
 
         int nearX = baseX + 3;
         int nearY = groundY - 1;
