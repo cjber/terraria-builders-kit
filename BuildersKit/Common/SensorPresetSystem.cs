@@ -40,6 +40,7 @@ public class SensorPresetSystem : ModSystem
 
     public override void ClearWorld()
     {
+        SensorRuntime.ClearTrips();
         abovePresets.Clear();
     }
 
@@ -56,17 +57,16 @@ public class SensorPresetSystem : ModSystem
         }
         BuildersKitConfig config = BuildersKitConfig.Instance;
         Player player = Main.LocalPlayer;
-        if (config == null || !config.EnableSensorResize || !config.ShowAreaPreview || player == null || !player.active || player.HeldItem == null || player.HeldItem.hammer <= 0)
+        if (config == null || !config.EnableSensorResize || !config.ShowAreaPreview || player == null || !player.active || player.dead || player.HeldItem == null || player.HeldItem.hammer <= 0)
         {
             return;
         }
-        int tileX = (int)(Main.MouseWorld.X / SensorGeometry.TileSize);
-        int tileY = (int)(Main.MouseWorld.Y / SensorGeometry.TileSize);
-        if (!TryGetSensorInfo(tileX, tileY, out byte kind, out byte preset))
+        Point target = player.GetModPlayer<SensorTargetPlayer>().Target;
+        if (!TryGetSensorInfo(target.X, target.Y, out byte kind, out byte preset))
         {
             return;
         }
-        SensorRect area = SensorGeometry.SensorArea(kind, preset, tileX, tileY);
+        SensorRect area = SensorGeometry.SensorArea(kind, preset, target.X, target.Y);
         Color color = kind switch
         {
             SensorGeometry.KindPlayerAbove => new Color(255, 225, 120),
@@ -74,22 +74,16 @@ public class SensorPresetSystem : ModSystem
             _ => new Color(92, 196, 178),
         };
         color.A = 200;
-        Vector2 screenCenter = new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
-        Vector2 viewCenterWorld = Main.screenPosition + screenCenter;
-        Vector2 zoom = Main.GameViewMatrix.Zoom;
-        Vector2 topLeft = screenCenter + (new Vector2(area.X, area.Y) - viewCenterWorld) * zoom;
-        int left = (int)MathF.Round(topLeft.X);
-        int top = (int)MathF.Round(topLeft.Y);
-        int width = Math.Max(1, (int)MathF.Round(area.Width * zoom.X));
-        int height = Math.Max(1, (int)MathF.Round(area.Height * zoom.Y));
-        int thickness = Math.Max(1, (int)MathF.Round(2f * MathF.Min(zoom.X, zoom.Y)));
+        int left = (int)MathF.Round(area.X - Main.screenPosition.X);
+        int top = (int)MathF.Round(area.Y - Main.screenPosition.Y);
+        const int thickness = 2;
         Texture2D pixel = TextureAssets.MagicPixel.Value;
         SpriteBatch spriteBatch = Main.spriteBatch;
-        spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer);
-        spriteBatch.Draw(pixel, new Rectangle(left, top, width, thickness), color);
-        spriteBatch.Draw(pixel, new Rectangle(left, top + height - thickness, width, thickness), color);
-        spriteBatch.Draw(pixel, new Rectangle(left, top, thickness, height), color);
-        spriteBatch.Draw(pixel, new Rectangle(left + width - thickness, top, thickness, height), color);
+        spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
+        spriteBatch.Draw(pixel, new Rectangle(left, top, area.Width, thickness), color);
+        spriteBatch.Draw(pixel, new Rectangle(left, top + area.Height - thickness, area.Width, thickness), color);
+        spriteBatch.Draw(pixel, new Rectangle(left, top, thickness, area.Height), color);
+        spriteBatch.Draw(pixel, new Rectangle(left + area.Width - thickness, top, thickness, area.Height), color);
         spriteBatch.End();
     }
 

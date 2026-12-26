@@ -33,7 +33,7 @@
     {
       "file": "docs/screenshots/activation-paint.png",
       "title": "Activation Paint",
-      "description": "A gold brick panel: painted active bricks on the left look dark, painted actuated bricks on the right look bright."
+      "description": "A gold brick panel, active on the left and actuated on the right. The top three rows are unpainted; the painted rows below swap, so active bricks look dark and actuated bricks look bright."
     },
     {
       "file": "docs/screenshots/lodebreaker.png",

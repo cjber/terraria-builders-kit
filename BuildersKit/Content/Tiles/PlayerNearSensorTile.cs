@@ -1,3 +1,4 @@
+using BuildersKit.Common;
 using BuildersKit.Content.Items;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -41,6 +42,11 @@ public class PlayerNearSensorTile : ModTile
         {
             ModContent.GetInstance<PlayerNearSensorTileEntity>().Kill(i, j);
         }
+    }
+
+    public override void HitSwitch(int i, int j)
+    {
+        SensorRuntime.HitSensorTile(i, j);
     }
 
     public override void ReplaceTile(int i, int j, int targetType, int targetStyle)

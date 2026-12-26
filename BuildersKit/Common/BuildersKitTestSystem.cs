@@ -483,6 +483,154 @@ public class BuildersKitTestSystem : ModSystem
             check("sensor resizing can be switched off", !system.RequestCycle(aboveX, aboveY, 0, false));
             config.EnableSensorResize = true;
         }
+
+        CheckSensorWiring(check, config, playerNear: true);
+        CheckSensorWiring(check, config, playerNear: false);
+    }
+
+    private static void CheckSensorWiring(Action<string, bool> check, BuildersKitConfig config, bool playerNear)
+    {
+        string name = playerNear ? "Player Near sensor" : "Creature sensor";
+        bool found = FindFreeSpot(playerNear ? 100 : 170, out int x, out int y);
+        check($"found a free spot to wire the {name}", found);
+        if (!found)
+        {
+            return;
+        }
+        Tile sensorTile = Main.tile[x, y];
+        Tile actuatorTile = Main.tile[x + 1, y];
+        Player player = Main.player[0];
+        bool oldActive = player.active;
+        bool oldDead = player.dead;
+        bool oldGhost = player.ghost;
+        Vector2 oldPosition = player.position;
+        bool oldConfig = config.EnableSensorResize;
+        int oldNetMode = Main.netMode;
+        int trips = 0;
+        void CountTrip(On_Wiring.orig_TripWire orig, int left, int top, int width, int height)
+        {
+            trips++;
+            orig(left, top, width, height);
+        }
+        NPC npc = null;
+        ModTileEntity template = playerNear
+            ? ModContent.GetInstance<PlayerNearSensorTileEntity>()
+            : ModContent.GetInstance<CreatureSensorTileEntity>();
+        // Send pulses left by earlier checks before counting.
+        TileEntity.UpdateStart();
+        TileEntity.UpdateEnd();
+        On_Wiring.TripWire += CountTrip;
+        try
+        {
+            sensorTile.HasTile = true;
+            sensorTile.TileType = (ushort)(playerNear ? ModContent.TileType<PlayerNearSensorTile>() : ModContent.TileType<CreatureSensorTile>());
+            sensorTile.TileFrameX = 0;
+            sensorTile.TileFrameY = 0;
+            sensorTile.RedWire = true;
+            actuatorTile.HasTile = true;
+            actuatorTile.TileType = TileID.Dirt;
+            actuatorTile.RedWire = true;
+            actuatorTile.HasActuator = true;
+
+            template.Place(x, y);
+            TileEntity entity = TileEntity.ByPosition[new Point16(x, y)];
+            config.EnableSensorResize = true;
+            Vector2 inside = new Vector2(x, y) * SensorGeometry.TileSize;
+            Vector2 outside = new Vector2(x + 6, y + 6) * SensorGeometry.TileSize;
+            if (playerNear)
+            {
+                player.active = true;
+                player.dead = false;
+                player.ghost = false;
+            }
+            else
+            {
+                npc = Main.npc[NPC.NewNPC(new EntitySource_DebugCommand("BuildersKit test"), (int)outside.X, (int)outside.Y, NPCID.Zombie)];
+            }
+
+            // Counts wire trips, and returns -1 when the wired tile did not toggle once per trip.
+            int CountTrips(Action action)
+            {
+                trips = 0;
+                bool before = actuatorTile.IsActuated;
+                action();
+                TileEntity.UpdateStart();
+                TileEntity.UpdateEnd();
+                return actuatorTile.IsActuated != before == (trips % 2 == 1) ? trips : -1;
+            }
+            int Drive(bool isInside, int ticks = 1)
+            {
+                Entity actor = playerNear ? player : npc;
+                actor.position = isInside ? inside : outside;
+                return CountTrips(() =>
+                {
+                    for (int i = 0; i < ticks; i++)
+                    {
+                        TileEntity.UpdateStart();
+                        entity.Update();
+                        TileEntity.UpdateEnd();
+                    }
+                });
+            }
+
+            check($"{name} starts silently", Drive(false) == 0);
+            check($"{name} pulses once when it turns on", Drive(true) == 1);
+            check($"{name} sends no pulse while it stays on", Drive(true, 3) == 0);
+            check($"{name} pulses once when it turns off", Drive(false) == 1);
+            check($"{name} sends no pulse while it stays off", Drive(false, 3) == 0);
+
+            bool wasActuated = actuatorTile.IsActuated;
+            Main.netMode = NetmodeID.MultiplayerClient;
+            Wiring.HitSwitch(x, y);
+            Main.netMode = oldNetMode;
+            check($"{name} pulse received by a multiplayer client leaves wires alone", actuatorTile.IsActuated == wasActuated);
+
+            Drive(true);
+            TagCompound saved = new TagCompound();
+            entity.SaveData(saved);
+            entity.LoadData(new TagCompound());
+            entity.LoadData(saved);
+            check($"{name} saved on stays silent while still on", Drive(true) == 0);
+            entity.LoadData(new TagCompound());
+            entity.LoadData(saved);
+            check($"{name} saved on pulses once when it turns off", Drive(false) == 1);
+
+            entity.LoadData(new TagCompound());
+            TagCompound unset = new TagCompound();
+            entity.SaveData(unset);
+            entity.LoadData(unset);
+            check($"{name} from an older save starts silently", Drive(true) == 0);
+
+            config.EnableSensorResize = false;
+            check($"{name} pulses once when switched off while on", Drive(true, 3) == 1);
+            config.EnableSensorResize = true;
+
+            Drive(true);
+            int removalTrips = CountTrips(() => WorldGen.KillTile(x, y, noItem: true));
+            check($"removing a lit {name} pulses once", !sensorTile.HasTile && removalTrips == 1);
+        }
+        finally
+        {
+            On_Wiring.TripWire -= CountTrip;
+            Main.netMode = oldNetMode;
+            config.EnableSensorResize = oldConfig;
+            template.Kill(x, y);
+            foreach (Tile tile in new[] { sensorTile, actuatorTile })
+            {
+                tile.ClearTile();
+                tile.RedWire = false;
+                tile.HasActuator = false;
+                tile.IsActuated = false;
+            }
+            if (npc != null)
+            {
+                npc.active = false;
+            }
+            player.active = oldActive;
+            player.dead = oldDead;
+            player.ghost = oldGhost;
+            player.position = oldPosition;
+        }
     }
 
     private static void CheckCreatureSensor(Action<string, bool> check, SensorPresetSystem system)
@@ -731,7 +879,7 @@ public class BuildersKitTestSystem : ModSystem
                 int ty = Main.spawnTileY + dy;
                 if (!WorldGen.InWorld(tx, ty) || tx < 10 || ty < 10 || tx >= Main.maxTilesX - 10 || ty >= Main.maxTilesY - 10)
                     continue;
-                if (Main.tile[tx, ty].HasTile || Main.tile[tx, ty - 1].HasTile)
+                if (Main.tile[tx, ty].HasTile || Main.tile[tx + 1, ty].HasTile || Main.tile[tx, ty - 1].HasTile)
                     continue;
                 x = tx;
                 y = ty;

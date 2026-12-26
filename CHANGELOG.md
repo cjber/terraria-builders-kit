@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Creature Logic Sensor and Player Near Logic Sensor now pulse connected wires when they turn on or off.
+- The sensor area outline now appears over the sensor under your hammer at every zoom level, with reversed gravity and in multiplayer.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added

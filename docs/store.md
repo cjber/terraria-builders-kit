@@ -48,9 +48,9 @@ The Painter sells Activation Paint for 25 copper and the Activation Paintbrush f
 
 Hold the brush and left click a block to apply paint. Active blocks look dark like inactive blocks, and actuated blocks look bright like active blocks, while keeping their real solidity, wiring and other paint colours. Right click a painted block to scrape the paint off. Each painted block uses one paint; scraping is free. Paint saves with the world, syncs in multiplayer and clears when the block is destroyed.
 
-![Painted gold bricks: on the active half they look dark, on the actuated half bright.](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/activation-paint.png)
+![A gold brick panel: in the painted lower rows the active half looks dark and the actuated half bright, the reverse of the unpainted rows above.](https://raw.githubusercontent.com/cjber/terraria-builders-kit/main/docs/screenshots/activation-paint.png)
 
-A gold brick panel: painted active bricks on the left look dark, painted actuated bricks on the right look bright.
+A gold brick panel, active on the left and actuated on the right. The top three rows are unpainted; the painted rows below swap, so active bricks look dark and actuated bricks look bright.
 
 ## Lodebreaker
 
