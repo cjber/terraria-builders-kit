@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "40ae305722a06cb6fc5cfa678ef9c2b80b3e0ba84062d38cf74c41785a458d5f",
+  "input_digest": "e588287ec96ed5cab2e14148f7f916b2ab36b861b8802d0ad773023892dbe35f",
   "digest_scheme": 3,
-  "source_commit": "19b35d157fb255ca6b21485bdb713bd085f2d14b",
+  "source_commit": "d940681888b5a0a205b6146dd06cd87f5c76b1cc",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-26T20:58:09Z"
+    "finished_at": "2026-12-29T23:10:31Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-26T21:00:12Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-29T23:11:20Z",
     "coverage": {
       "verdict": "pass",
-      "note": "One image for each of the six README features, each a different scene."
+      "note": "Each of the six tools has a matching live demonstration."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/activation-paint.png",
       "kind": "capture",
-      "sha256": "58644d4ba43448075de69546f04a1f79dd478aad37f1f411430ae788ec29f159",
+      "sha256": "b3956e8b6f2b24f83f61c409f28e111db89b62a14ca78c795bb77ec78ba05a31",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Top three rows are plain bricks, active left and actuated right; the painted rows below visibly swap."
+      "note": "Bright and dark halves reverse under the unpainted rows."
     },
     {
       "path": "docs/screenshots/creature-sensor.png",
       "kind": "capture",
-      "sha256": "fca73c2b91c2053b4023c8241dde04953f5c3bf3fc5d22be36ff040304d44571",
+      "sha256": "41a3b26138c3d012d8c3e9f8876ed584b0a63fccd67d145c536754e044408162",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Orange outline frames the area, the sensor is lit with the zombie inside and the Guide stands outside."
+      "note": "Zombie inside the radius and Guide outside clearly separated."
     },
     {
       "path": "docs/screenshots/ghost-block-wand.png",
       "kind": "capture",
-      "sha256": "8b10f60b9e6deffd404ef0969f1090609637853ee73ec6989701936853fdd360",
+      "sha256": "91218cdab3ab41677306bb93fd4063568ebc936072ec00e3e40596e1aaac8112",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Ghosted lower wall reads as see-through with the player standing inside it; the solid upper wall gives the comparison."
+      "note": "Player stands inside ghosted bricks."
     },
     {
       "path": "docs/screenshots/lightning-rod.png",
       "kind": "capture",
-      "sha256": "3825927806211b35859ace614536cc691738c1dc65ba0926523e86658d1c1201",
+      "sha256": "48b059d02fc48a3df7d9fd4895db89f45b7e970086e32639262f729d5bd0d285",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lead. Bolt lands on the wired rod on a lit hill, player and struck zombie beside it. Chosen from three staged candidates with different framing."
+      "note": "Bright strike against the storm reads better than the translucent wall at small size."
     },
     {
       "path": "docs/screenshots/lodebreaker.png",
       "kind": "capture",
-      "sha256": "857b105db5ad7a62be07b3de3c852e039d68c694d901c680a26364a17d946e9d",
+      "sha256": "e17bf7cd7c285e7fa81fa9f9efb890f21b727eb8f87a17374e0ac8907d616bb4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Left seam is being broken up; the actuated ore on the right is dim, as actuated tiles are, but still legible."
+      "note": "Breaking seam contrasts with intact actuated ore."
     },
     {
       "path": "docs/screenshots/logic-sensors.png",
       "kind": "capture",
-      "sha256": "55b2093eb1c4a96e889a142d674adc3410cebd48f4f5577d3c9cecb754e06d23",
+      "sha256": "bd402e486ce926432ad1b59f9d765a7985f189d12b34ee3a2e3af3b74d5213ec",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,7 +112,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Yellow outline surrounds the player over the lit Player Above sensor; the Player Near sensor is visible to the right."
+      "note": "Both sensors and detection outline visible."
     },
     {
       "path": "media/icon-400.png",
@@ -121,7 +121,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Square 400 px pixel-art Lodebreaker; still recognisable when reduced to 64 px."
+      "note": "Clear at 64 pixels."
     }
   ]
 }

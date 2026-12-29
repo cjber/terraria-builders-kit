@@ -1,0 +1,157 @@
+{
+	"Items": {
+		"ActivationPaint": {
+			"DisplayName": "Aktivierungsfarbe",
+			"Tooltip": "Kehrt das Aussehen aktiver und inaktiver Blöcke um, ohne ihre Festigkeit zu ändern"
+		},
+		"ActivationPaintbrush": {
+			"DisplayName": "Aktivierungspinsel",
+			"Tooltip": "Mit Aktivierungsfarbe im Inventar ändert ein Linksklick das Aussehen eines Blocks\nRechtsklick kratzt die Farbe wieder ab"
+		},
+		"PlayerNearSensorItem": {
+			"DisplayName": "Logiksensor (Spieler in der Nähe)",
+			"Tooltip": "Erkennt Spieler in einem Quadrat um den Sensor\nSchlage mit dem Hammer, um die Größe zu wechseln, mit Shift rückwärts\nZeige mit ausgewähltem Hammer darauf, um den Bereich zu sehen"
+		},
+		"CreatureSensorItem": {
+			"DisplayName": "Logiksensor (Kreatur)",
+			"Tooltip": "Erkennt feindliche Kreaturen, Stadt-NPCs, Kleintiere oder Bosse in einem Quadrat\nRechtsklick wechselt das Ziel\nSchlage mit dem Hammer, um die Größe zu wechseln, mit Shift rückwärts"
+		},
+		"LightningRod": {
+			"DisplayName": "Blitzableiter",
+			"Tooltip": "Zieht bei Gewitter unter freiem Himmel Blitze an. Ein Kabelsignal löst einen Blitz aus"
+		},
+		"GhostBlockWand": {
+			"DisplayName": "Geisterblockstab",
+			"Tooltip": "Macht feste Blöcke am Cursor zu durchlässigen Geisterblöcken\nRechtsklick stellt sie im Umkreis vorzeitig wieder her\nDer Clentaminator reinigt auch Geisterblöcke\nNach Ablauf der Zeit kehren gereinigte Blöcke lückenlos zurück",
+			"Stats": "Dauer {0} s, Radius {1} Blöcke, Reichweite {2} Blöcke",
+			"Active": "Geisterblöcke: {0}, nächste Rückkehr in {1}"
+		},
+		"Lodebreaker": {
+			"DisplayName": "Erzbrecher",
+			"Tooltip": {
+				"0": "Baut in deiner Hand automatisch Erz in der Nähe ab",
+				"1": "Dient auch als normale Spitzhacke"
+			},
+			"TooltipActive": "Erzabbau im Umkreis von {0} Blöcken mit {1} Blöcken pro Sekunde",
+			"TooltipOff": "Automatischer Abbau in den Baukasten-Einstellungen aus"
+		}
+	},
+	"Tiles": {
+		"PlayerNearSensorTile.MapEntry": "Logiksensor (Spieler in der Nähe)",
+		"CreatureSensorTile.MapEntry": "Logiksensor (Kreatur)",
+		"LightningRodTile.MapEntry": "Blitzableiter",
+		"GhostBlock.MapEntry": "Geisterblock"
+	},
+	"Messages": {
+		"PlayerAboveArea": "Bereich „Spieler darüber“: {0} Blöcke",
+		"PlayerNearArea": "Bereich „Spieler in der Nähe“: {0} Blöcke",
+		"CreatureArea": "Kreaturensensor: {0} Blöcke",
+		"CreatureSensorFilter": "Kreaturensensor erkennt: {0}",
+		"CreatureFilterHostile": "feindliche Kreaturen",
+		"CreatureFilterTownNpc": "Stadt-NPCs",
+		"CreatureFilterCritter": "Kleintiere",
+		"CreatureFilterBoss": "Bosse"
+	},
+	"RecipeGroups.AnyCopperBar": "Kupfer- oder Zinnbarren",
+	"Projectiles.LightningBoltProjectile.DisplayName": "Blitz",
+	"Configs": {
+		"BuildersKitConfig": {
+			"DisplayName": "Baukasten-Einstellungen",
+			"Headers": {
+				"ActivationPaint": "Aktivierungsfarbe",
+				"Sensors": "Logiksensoren",
+				"LightningRod": "Blitzableiter",
+				"GhostBlockWand": "Geisterblockstab",
+				"Lodebreaker": "Erzbrecher"
+			},
+			"EnableActivationPaint": {
+				"Label": "Aktivierungsfarbe aktivieren",
+				"Tooltip": "Farbe und Pinsel kehren das Aussehen von Blöcken um. Auch ausgeschaltet bleibt die Farbe gespeichert und verschwindet beim Abbauen."
+			},
+			"EnableSensorResize": {
+				"Label": "Logiksensoren aktivieren",
+				"Tooltip": "Hammerhiebe ändern den Bereich. Aktiviert die Erkennung naher Spieler und Kreaturen durch die jeweiligen Sensoren."
+			},
+			"ShowAreaMessages": {
+				"Label": "Bereich im Chat anzeigen",
+				"Tooltip": "Zeigt nach jedem Hammerschlag den neuen Sensorbereich im Chat."
+			},
+			"ShowAreaPreview": {
+				"Label": "Bereichsvorschau",
+				"Tooltip": "Zeigt den Umriss des Bereichs, wenn du mit ausgewähltem Hammer auf den Sensor zeigst."
+			},
+			"EnableLightningRod": {
+				"Label": "Blitzableiter aktivieren",
+				"Tooltip": "Der Blitzableiter fängt natürliche Blitze ein und löst bei Kabelsignalen Blitze aus."
+			},
+			"AttractNaturalLightning": {
+				"Label": "Natürliche Blitze anziehen",
+				"Tooltip": "Bei Gewitter schlagen nahe Blitze in freistehende Blitzableiter ein und entladen sich darum herum"
+			},
+			"WireTriggersStrike": {
+				"Label": "Blitz per Kabel",
+				"Tooltip": "Ein Kabelsignal am Blitzableiter ruft einen Blitz herab"
+			},
+			"StrikeDamage": {
+				"Label": "Blitzschaden",
+				"Tooltip": "Höchstschaden im Zentrum des Einschlags. Am Rand halbiert sich der Schaden"
+			},
+			"StrikeRadiusTiles": {
+				"Label": "Blitzradius (Blöcke)",
+				"Tooltip": "Gegner in dieser Entfernung zum Blitzableiter erleiden Blitzschaden"
+			},
+			"CooldownTicks": {
+				"Label": "Abklingzeit (Ticks)",
+				"Tooltip": "Mindestabstand zwischen Blitzen am selben Blitzableiter in Ticks (60 pro Sekunde)"
+			},
+			"AttractRangeTiles": {
+				"Label": "Anziehungsradius (Blöcke)",
+				"Tooltip": "Natürliche Blitze treffen den nächsten Blitzableiter in diesem Umkreis um den Spieler"
+			},
+			"StrikeKnockback": {
+				"Label": "Blitzrückstoß",
+				"Tooltip": "Rückstoß für vom Blitz getroffene Gegner"
+			},
+			"ElectrifiedSeconds": {
+				"Label": "Dauer von „Elektrisiert“ (Sekunden)",
+				"Tooltip": "So viele Sekunden bleiben Gegner nach dem Blitz elektrisiert. 0 deaktiviert den Effekt"
+			},
+			"EnableGhostBlockWand": {
+				"Label": "Geisterblockstab aktivieren",
+				"Tooltip": "Der Stab macht Blöcke zu Geisterblöcken. Vorhandene Geisterblöcke kehren auch bei deaktiviertem Stab zurück."
+			},
+			"DurationSeconds": {
+				"Label": "Geisterdauer (Sekunden)",
+				"Tooltip": "Dauer der Durchlässigkeit bis zur Rückkehr. Standard: 180 Sekunden"
+			},
+			"RadiusTiles": {
+				"Label": "Geisterradius (Blöcke)",
+				"Tooltip": "Radius um den Cursor, in dem feste Blöcke zu Geisterblöcken werden. Standard: 6 Blöcke"
+			},
+			"MaxRangeTiles": {
+				"Label": "Stabreichweite (Blöcke)",
+				"Tooltip": "Maximale Entfernung zum Ziel am Cursor. Standard: 30 Blöcke"
+			},
+			"EnableLodebreaker": {
+				"Label": "Erzbrecher aktivieren",
+				"Tooltip": "Der Erzbrecher baut in deiner Hand automatisch Erz in der Nähe ab. Ausgeschaltet dient er weiter als Spitzhacke."
+			},
+			"AutoMine": {
+				"Label": "Automatischer Abbau",
+				"Tooltip": "Baut Erz in der Nähe ab, solange du den Erzbrecher hältst"
+			},
+			"Radius": {
+				"Label": "Abbauradius (Blöcke)",
+				"Tooltip": "Entfernung von dir, in der das Werkzeug nach Erz sucht"
+			},
+			"BlocksPerSecond": {
+				"Label": "Abgebaute Blöcke pro Sekunde",
+				"Tooltip": "So schnell baut das Werkzeug gefundenes Erz ab"
+			},
+			"MineActuated": {
+				"Label": "Deaktiviertes Erz abbauen",
+				"Tooltip": "Baut auch per Aktor deaktiviertes Erz ab. Ausschalten schützt verkabelte Bauten"
+			}
+		}
+	}
+}

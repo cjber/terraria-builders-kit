@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Machine translations for French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish.
+- The Lodebreaker setting for mining actuated ore uses Terraria's name for the actuator in your language.
+
 ### Fixed
 
 - Creature Logic Sensor and Player Near Logic Sensor now pulse connected wires when they turn on or off.
