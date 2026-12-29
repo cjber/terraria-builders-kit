@@ -6,15 +6,15 @@
 		},
 		"ActivationPaintbrush": {
 			"DisplayName": "Aktivierungspinsel",
-			"Tooltip": "Mit Aktivierungsfarbe im Inventar ändert ein Linksklick das Aussehen eines Blocks\\nRechtsklick kratzt die Farbe wieder ab"
+			"Tooltip": "Mit Aktivierungsfarbe im Inventar ändert ein Linksklick das Aussehen eines Blocks\nRechtsklick kratzt die Farbe wieder ab"
 		},
 		"PlayerNearSensorItem": {
 			"DisplayName": "Logiksensor (Spieler in der Nähe)",
-			"Tooltip": "Erkennt Spieler in einem Quadrat um den Sensor\\nSchlage mit dem Hammer, um die Größe zu wechseln, mit Shift rückwärts\\nZeige mit ausgewähltem Hammer darauf, um den Bereich zu sehen"
+			"Tooltip": "Erkennt Spieler in einem Quadrat um den Sensor\nSchlage mit dem Hammer, um die Größe zu wechseln, mit Shift rückwärts\nZeige mit ausgewähltem Hammer darauf, um den Bereich zu sehen"
 		},
 		"CreatureSensorItem": {
 			"DisplayName": "Logiksensor (Kreatur)",
-			"Tooltip": "Erkennt feindliche Kreaturen, Stadt-NPCs, Kleintiere oder Bosse in einem Quadrat\\nRechtsklick wechselt das Ziel\\nSchlage mit dem Hammer, um die Größe zu wechseln, mit Shift rückwärts"
+			"Tooltip": "Erkennt feindliche Kreaturen, Stadt-NPCs, Kleintiere oder Bosse in einem Quadrat\nRechtsklick wechselt das Ziel\nSchlage mit dem Hammer, um die Größe zu wechseln, mit Shift rückwärts"
 		},
 		"LightningRod": {
 			"DisplayName": "Blitzableiter",

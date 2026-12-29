@@ -6,15 +6,15 @@
 		},
 		"ActivationPaintbrush": {
 			"DisplayName": "Pincel de Ativação",
-			"Tooltip": "Com Tinta de Ativação no inventário, clique com o botão esquerdo no bloco para inverter a aparência\\nClique com o direito para raspar a tinta"
+			"Tooltip": "Com Tinta de Ativação no inventário, clique com o botão esquerdo no bloco para inverter a aparência\nClique com o direito para raspar a tinta"
 		},
 		"PlayerNearSensorItem": {
 			"DisplayName": "Sensor Lógico (Jogador Próximo)",
-			"Tooltip": "Detecta jogadores em um quadrado ao redor\\nBata com o martelo para mudar a área ou segure Shift para voltar\\nAponte com o martelo selecionado para ver a área"
+			"Tooltip": "Detecta jogadores em um quadrado ao redor\nBata com o martelo para mudar a área ou segure Shift para voltar\nAponte com o martelo selecionado para ver a área"
 		},
 		"CreatureSensorItem": {
 			"DisplayName": "Sensor Lógico (Criatura)",
-			"Tooltip": "Detecta criaturas hostis, NPCs da cidade, bichinhos ou chefes em um quadrado\\nClique com o botão direito para mudar o alvo\\nBata com o martelo para mudar a área ou segure Shift para voltar"
+			"Tooltip": "Detecta criaturas hostis, NPCs da cidade, bichinhos ou chefes em um quadrado\nClique com o botão direito para mudar o alvo\nBata com o martelo para mudar a área ou segure Shift para voltar"
 		},
 		"LightningRod": {
 			"DisplayName": "Para-raios",

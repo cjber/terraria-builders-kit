@@ -6,15 +6,15 @@
 		},
 		"ActivationPaintbrush": {
 			"DisplayName": "Pincel de activación",
-			"Tooltip": "Con pintura de activación en el inventario, haz clic izquierdo en un bloque para invertir su aspecto\\nHaz clic derecho para raspar la pintura"
+			"Tooltip": "Con pintura de activación en el inventario, haz clic izquierdo en un bloque para invertir su aspecto\nHaz clic derecho para raspar la pintura"
 		},
 		"PlayerNearSensorItem": {
 			"DisplayName": "Sensor lógico (jugador cerca)",
-			"Tooltip": "Detecta jugadores en un cuadrado a su alrededor\\nGolpea con un martillo para cambiar el área, o mantén Mayús para retroceder\\nApunta con el martillo seleccionado para ver el área"
+			"Tooltip": "Detecta jugadores en un cuadrado a su alrededor\nGolpea con un martillo para cambiar el área, o mantén Mayús para retroceder\nApunta con el martillo seleccionado para ver el área"
 		},
 		"CreatureSensorItem": {
 			"DisplayName": "Sensor lógico (criatura)",
-			"Tooltip": "Detecta criaturas hostiles, PNJ de la ciudad, animalitos o jefes en un cuadrado\\nHaz clic derecho para cambiar el objetivo\\nGolpea con un martillo para cambiar el área, o mantén Mayús para retroceder"
+			"Tooltip": "Detecta criaturas hostiles, PNJ de la ciudad, animalitos o jefes en un cuadrado\nHaz clic derecho para cambiar el objetivo\nGolpea con un martillo para cambiar el área, o mantén Mayús para retroceder"
 		},
 		"LightningRod": {
 			"DisplayName": "Pararrayos",

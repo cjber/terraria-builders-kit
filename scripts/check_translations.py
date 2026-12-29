@@ -43,7 +43,11 @@ def read(path):
 
     try:
         data = parser.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
-        return unique(flatten(data))
+        values = unique(flatten(data))
+        for key, text in values.items():
+            if r"\n" in text:
+                raise ValueError(f"{key}: literal backslash-n instead of a line break")
+        return values
     except (OSError, ValueError) as exc:
         raise SystemExit(f"{path.name}: {exc}") from exc
 

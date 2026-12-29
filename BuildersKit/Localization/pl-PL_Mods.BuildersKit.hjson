@@ -6,15 +6,15 @@
 		},
 		"ActivationPaintbrush": {
 			"DisplayName": "Pędzel aktywacyjny",
-			"Tooltip": "Mając farbę aktywacyjną w ekwipunku, kliknij blok lewym przyciskiem, by odwrócić jego wygląd\\nKliknij prawym, by zeskrobać farbę"
+			"Tooltip": "Mając farbę aktywacyjną w ekwipunku, kliknij blok lewym przyciskiem, by odwrócić jego wygląd\nKliknij prawym, by zeskrobać farbę"
 		},
 		"PlayerNearSensorItem": {
 			"DisplayName": "Sensor logiczny (gracz w pobliżu)",
-			"Tooltip": "Wykrywa graczy w kwadracie wokół siebie\\nUderz młotem, aby zmienić obszar, przytrzymaj Shift, aby cofnąć\\nWskaż sensor z wybranym młotem, aby zobaczyć obszar"
+			"Tooltip": "Wykrywa graczy w kwadracie wokół siebie\nUderz młotem, aby zmienić obszar, przytrzymaj Shift, aby cofnąć\nWskaż sensor z wybranym młotem, aby zobaczyć obszar"
 		},
 		"CreatureSensorItem": {
 			"DisplayName": "Sensor logiczny (stworzenie)",
-			"Tooltip": "Wykrywa wrogie stworzenia, mieszkańców, zwierzątka lub bossów w kwadracie\\nKliknij prawym przyciskiem, aby zmienić cel\\nUderz młotem, aby zmienić obszar, przytrzymaj Shift, aby cofnąć"
+			"Tooltip": "Wykrywa wrogie stworzenia, mieszkańców, zwierzątka lub bossów w kwadracie\nKliknij prawym przyciskiem, aby zmienić cel\nUderz młotem, aby zmienić obszar, przytrzymaj Shift, aby cofnąć"
 		},
 		"LightningRod": {
 			"DisplayName": "Piorunochron",

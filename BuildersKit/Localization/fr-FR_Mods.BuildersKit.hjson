@@ -6,15 +6,15 @@
 		},
 		"ActivationPaintbrush": {
 			"DisplayName": "Pinceau d’activation",
-			"Tooltip": "Avec de la peinture d’activation dans l’inventaire, clic gauche pour inverser l’aspect d’un bloc\\nClic droit pour gratter la peinture"
+			"Tooltip": "Avec de la peinture d’activation dans l’inventaire, clic gauche pour inverser l’aspect d’un bloc\nClic droit pour gratter la peinture"
 		},
 		"PlayerNearSensorItem": {
 			"DisplayName": "Capteur logique (joueur proche)",
-			"Tooltip": "Détecte les joueurs dans un carré autour du capteur\\nFrappez au marteau pour changer la zone, avec Maj pour revenir en arrière\\nSurvolez le capteur avec le marteau sélectionné pour voir la zone"
+			"Tooltip": "Détecte les joueurs dans un carré autour du capteur\nFrappez au marteau pour changer la zone, avec Maj pour revenir en arrière\nSurvolez le capteur avec le marteau sélectionné pour voir la zone"
 		},
 		"CreatureSensorItem": {
 			"DisplayName": "Capteur logique (créature)",
-			"Tooltip": "Détecte les créatures hostiles, PNJ de ville, petites créatures ou boss dans un carré\\nClic droit pour changer la cible\\nFrappez au marteau pour changer la zone, avec Maj pour revenir en arrière"
+			"Tooltip": "Détecte les créatures hostiles, PNJ de ville, petites créatures ou boss dans un carré\nClic droit pour changer la cible\nFrappez au marteau pour changer la zone, avec Maj pour revenir en arrière"
 		},
 		"LightningRod": {
 			"DisplayName": "Paratonnerre",

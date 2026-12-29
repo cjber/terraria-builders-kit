@@ -6,15 +6,15 @@
 		},
 		"ActivationPaintbrush": {
 			"DisplayName": "Pennello di attivazione",
-			"Tooltip": "Con vernice di attivazione nell’inventario, clic sinistro su un blocco per invertirne l’aspetto\\nClic destro per raschiare via la vernice"
+			"Tooltip": "Con vernice di attivazione nell’inventario, clic sinistro su un blocco per invertirne l’aspetto\nClic destro per raschiare via la vernice"
 		},
 		"PlayerNearSensorItem": {
 			"DisplayName": "Sensore logico (giocatore vicino)",
-			"Tooltip": "Rileva giocatori in un quadrato circostante\\nColpisci col martello per cambiare area, tieni premuto Maiusc per tornare indietro\\nPunta il sensore col martello selezionato per vedere l’area"
+			"Tooltip": "Rileva giocatori in un quadrato circostante\nColpisci col martello per cambiare area, tieni premuto Maiusc per tornare indietro\nPunta il sensore col martello selezionato per vedere l’area"
 		},
 		"CreatureSensorItem": {
 			"DisplayName": "Sensore logico (creatura)",
-			"Tooltip": "Rileva creature ostili, PNG cittadini, animaletti o boss in un quadrato\\nClic destro per cambiare bersaglio\\nColpisci col martello per cambiare area, tieni premuto Maiusc per tornare indietro"
+			"Tooltip": "Rileva creature ostili, PNG cittadini, animaletti o boss in un quadrato\nClic destro per cambiare bersaglio\nColpisci col martello per cambiare area, tieni premuto Maiusc per tornare indietro"
 		},
 		"LightningRod": {
 			"DisplayName": "Parafulmine",

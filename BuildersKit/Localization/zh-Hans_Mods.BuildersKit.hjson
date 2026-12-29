@@ -6,15 +6,15 @@
 		},
 		"ActivationPaintbrush": {
 			"DisplayName": "致动漆刷",
-			"Tooltip": "物品栏内有致动漆时左键点击物块，反转其外观\\n右键点击已上漆的物块刮掉油漆"
+			"Tooltip": "物品栏内有致动漆时左键点击物块，反转其外观\n右键点击已上漆的物块刮掉油漆"
 		},
 		"PlayerNearSensorItem": {
 			"DisplayName": "逻辑感应器（玩家靠近）",
-			"Tooltip": "检测周围正方形区域内的玩家\\n用锤敲击循环切换范围，按住Shift可反向切换\\n选中锤子并悬停在感应器上预览范围"
+			"Tooltip": "检测周围正方形区域内的玩家\n用锤敲击循环切换范围，按住Shift可反向切换\n选中锤子并悬停在感应器上预览范围"
 		},
 		"CreatureSensorItem": {
 			"DisplayName": "逻辑感应器（生物）",
-			"Tooltip": "检测周围正方形区域内的敌对生物、城镇NPC、小动物或Boss\\n右键切换检测对象\\n用锤敲击循环切换范围，按住Shift可反向切换"
+			"Tooltip": "检测周围正方形区域内的敌对生物、城镇NPC、小动物或Boss\n右键切换检测对象\n用锤敲击循环切换范围，按住Shift可反向切换"
 		},
 		"LightningRod": {
 			"DisplayName": "避雷针",

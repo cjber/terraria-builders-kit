@@ -6,17 +6,17 @@ Items: {
 
 	ActivationPaintbrush: {
 		DisplayName: Activation Paintbrush
-		Tooltip: Left click a block with Activation Paint in your inventory to flip its look\nRight click a painted block to scrape the paint off
+		Tooltip: "Left click a block with Activation Paint in your inventory to flip its look\nRight click a painted block to scrape the paint off"
 	}
 
 	PlayerNearSensorItem: {
 		DisplayName: Player Near Logic Sensor
-		Tooltip: Detects players in a square area around itself\nHammer it to cycle the area, or hold Shift to cycle back\nHover with a hammer selected to preview the area
+		Tooltip: "Detects players in a square area around itself\nHammer it to cycle the area, or hold Shift to cycle back\nHover with a hammer selected to preview the area"
 	}
 
 	CreatureSensorItem: {
 		DisplayName: Creature Logic Sensor
-		Tooltip: Detects hostile creatures, town NPCs, critters or bosses in a square area around itself\nRight click to change what it detects\nHammer it to cycle the area, or hold Shift to cycle back
+		Tooltip: "Detects hostile creatures, town NPCs, critters or bosses in a square area around itself\nRight click to change what it detects\nHammer it to cycle the area, or hold Shift to cycle back"
 	}
 
 	LightningRod: {
