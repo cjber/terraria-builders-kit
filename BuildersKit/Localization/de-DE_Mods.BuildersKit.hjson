@@ -150,7 +150,7 @@
 			},
 			"MineActuated": {
 				"Label": "Deaktiviertes Erz abbauen",
-				"Tooltip": "Baut auch per Aktuator deaktiviertes Erz ab. Ausschalten schützt verkabelte Bauten"
+				"Tooltip": "Baut auch per Aktor deaktiviertes Erz ab. Ausschalten schützt verkabelte Bauten"
 			}
 		}
 	}

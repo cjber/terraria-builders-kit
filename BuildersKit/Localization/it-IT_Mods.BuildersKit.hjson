@@ -150,7 +150,7 @@
 			},
 			"MineActuated": {
 				"Label": "Estrai minerale disattivato",
-				"Tooltip": "Estrae anche i minerali disattivati da attuatori. Disattiva per preservare le costruzioni cablate"
+				"Tooltip": "Estrae anche i minerali disattivati dagli azionatori. Disattiva per preservare le costruzioni cablate"
 			}
 		}
 	}

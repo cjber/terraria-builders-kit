@@ -150,7 +150,7 @@
 			},
 			"MineActuated": {
 				"Label": "Extraer mineral desactivado",
-				"Tooltip": "Extrae también el mineral desactivado con actuadores. Desactívalo para respetar las construcciones con cables"
+				"Tooltip": "Extrae también el mineral desactivado con activadores. Desactívalo para respetar las construcciones con cables"
 			}
 		}
 	}

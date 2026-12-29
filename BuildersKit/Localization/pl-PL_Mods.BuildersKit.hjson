@@ -150,7 +150,7 @@
 			},
 			"MineActuated": {
 				"Label": "Wydobywaj nieaktywne rudy",
-				"Tooltip": "Wydobywa też rudę wyłączoną aktywatorem. Wyłącz, by chronić konstrukcje z przewodami"
+				"Tooltip": "Wydobywa też rudę wyłączoną siłownikiem. Wyłącz, by chronić konstrukcje z przewodami"
 			}
 		}
 	}

@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Machine translations for French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish.
+- The Lodebreaker setting for mining actuated ore uses Terraria's name for the actuator in your language.
 
 ### Fixed
 
