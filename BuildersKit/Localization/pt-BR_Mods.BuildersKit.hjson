@@ -1,0 +1,157 @@
+{
+	"Items": {
+		"ActivationPaint": {
+			"DisplayName": "Tinta de Ativação",
+			"Tooltip": "Inverte a aparência de blocos ativos e inativos sem alterar a solidez"
+		},
+		"ActivationPaintbrush": {
+			"DisplayName": "Pincel de Ativação",
+			"Tooltip": "Com Tinta de Ativação no inventário, clique com o botão esquerdo no bloco para inverter a aparência\\nClique com o direito para raspar a tinta"
+		},
+		"PlayerNearSensorItem": {
+			"DisplayName": "Sensor Lógico (Jogador Próximo)",
+			"Tooltip": "Detecta jogadores em um quadrado ao redor\\nBata com o martelo para mudar a área ou segure Shift para voltar\\nAponte com o martelo selecionado para ver a área"
+		},
+		"CreatureSensorItem": {
+			"DisplayName": "Sensor Lógico (Criatura)",
+			"Tooltip": "Detecta criaturas hostis, NPCs da cidade, bichinhos ou chefes em um quadrado\\nClique com o botão direito para mudar o alvo\\nBata com o martelo para mudar a área ou segure Shift para voltar"
+		},
+		"LightningRod": {
+			"DisplayName": "Para-raios",
+			"Tooltip": "A céu aberto atrai raios em tempestades. Ligue a um fio para chamar um raio quando quiser"
+		},
+		"GhostBlockWand": {
+			"DisplayName": "Varinha de Blocos Fantasmas",
+			"Tooltip": "Transforma blocos sólidos ao redor do cursor em blocos fantasmas que podem ser atravessados\nClique com o botão direito para restaurá-los antes do prazo na área\nO Limpaminador ainda os purifica\nQuando o tempo acaba, voltam purificados sem deixar buracos",
+			"Stats": "Duração: {0} s, raio: {1} blocos, alcance: {2} blocos",
+			"Active": "Blocos fantasmas: {0}, próxima restauração em {1}"
+		},
+		"Lodebreaker": {
+			"DisplayName": "Quebra-veios",
+			"Tooltip": {
+				"0": "Na mão, minera automaticamente os minérios próximos",
+				"1": "Também funciona como picareta comum"
+			},
+			"TooltipActive": "Minera em um raio de {0} blocos a {1} blocos por segundo",
+			"TooltipOff": "Mineração automática desativada nos ajustes do kit de construção"
+		}
+	},
+	"Tiles": {
+		"PlayerNearSensorTile.MapEntry": "Sensor Lógico (Jogador Próximo)",
+		"CreatureSensorTile.MapEntry": "Sensor Lógico (Criatura)",
+		"LightningRodTile.MapEntry": "Para-raios",
+		"GhostBlock.MapEntry": "Bloco Fantasma"
+	},
+	"Messages": {
+		"PlayerAboveArea": "Área do sensor Jogador Acima: {0} blocos",
+		"PlayerNearArea": "Área do sensor Jogador Próximo: {0} blocos",
+		"CreatureArea": "Área do sensor de criaturas: {0} blocos",
+		"CreatureSensorFilter": "O sensor de criaturas detecta: {0}",
+		"CreatureFilterHostile": "criaturas hostis",
+		"CreatureFilterTownNpc": "NPCs da cidade",
+		"CreatureFilterCritter": "bichinhos",
+		"CreatureFilterBoss": "chefes"
+	},
+	"RecipeGroups.AnyCopperBar": "Barra de Cobre ou de Estanho",
+	"Projectiles.LightningBoltProjectile.DisplayName": "Raio",
+	"Configs": {
+		"BuildersKitConfig": {
+			"DisplayName": "Configurações do kit de construção",
+			"Headers": {
+				"ActivationPaint": "Tinta de Ativação",
+				"Sensors": "Sensores Lógicos",
+				"LightningRod": "Para-raios",
+				"GhostBlockWand": "Varinha de Blocos Fantasmas",
+				"Lodebreaker": "Quebra-veios"
+			},
+			"EnableActivationPaint": {
+				"Label": "Ativar: Tinta de Ativação",
+				"Tooltip": "Tinta e pincel invertem a aparência dos blocos. Mesmo desativada, a tinta é salva e removida ao quebrar o bloco."
+			},
+			"EnableSensorResize": {
+				"Label": "Ativar: Sensores Lógicos",
+				"Tooltip": "Permite ajustar a área com o martelo e ativa os sensores de jogadores próximos e criaturas."
+			},
+			"ShowAreaMessages": {
+				"Label": "Avisos de área",
+				"Tooltip": "Mostra a nova área no chat a cada martelada no sensor."
+			},
+			"ShowAreaPreview": {
+				"Label": "Prévia da área",
+				"Tooltip": "Contorna a área ao apontar para o sensor com o martelo selecionado."
+			},
+			"EnableLightningRod": {
+				"Label": "Ativar: Para-raios",
+				"Tooltip": "O para-raios atrai raios naturais e os invoca por sinal de fio."
+			},
+			"AttractNaturalLightning": {
+				"Label": "Atrair raios naturais",
+				"Tooltip": "Em tempestades, raios próximos atingem o para-raios a céu aberto e descarregam ao redor"
+			},
+			"WireTriggersStrike": {
+				"Label": "Raio por fio",
+				"Tooltip": "Um sinal por fio ao para-raios chama um raio"
+			},
+			"StrikeDamage": {
+				"Label": "Dano do raio",
+				"Tooltip": "Dano máximo no centro do impacto, reduzido à metade na borda"
+			},
+			"StrikeRadiusTiles": {
+				"Label": "Raio de impacto (blocos)",
+				"Tooltip": "Inimigos a essa distância do para-raios sofrem dano elétrico"
+			},
+			"CooldownTicks": {
+				"Label": "Recarga (ticks)",
+				"Tooltip": "Intervalo mínimo entre raios no mesmo para-raios em ticks (60 por segundo)"
+			},
+			"AttractRangeTiles": {
+				"Label": "Alcance de atração (blocos)",
+				"Tooltip": "Raios naturais atingem o para-raios mais próximo nesse raio ao redor do jogador"
+			},
+			"StrikeKnockback": {
+				"Label": "Recuo do raio",
+				"Tooltip": "Força que repele inimigos atingidos pelo raio"
+			},
+			"ElectrifiedSeconds": {
+				"Label": "Duração de Eletrizado (segundos)",
+				"Tooltip": "Segundos em que o inimigo fica eletrizado após o raio. 0 desativa o efeito"
+			},
+			"EnableGhostBlockWand": {
+				"Label": "Ativar: Varinha de Blocos Fantasmas",
+				"Tooltip": "A varinha transforma blocos em blocos fantasmas. Os existentes voltam ao normal mesmo com ela desativada."
+			},
+			"DurationSeconds": {
+				"Label": "Duração fantasma (segundos)",
+				"Tooltip": "Tempo em que é possível atravessar os blocos antes da restauração. Padrão: 180 segundos"
+			},
+			"RadiusTiles": {
+				"Label": "Raio fantasma (blocos)",
+				"Tooltip": "Raio ao redor do cursor em que blocos sólidos viram fantasmas. Padrão: 6 blocos"
+			},
+			"MaxRangeTiles": {
+				"Label": "Alcance da varinha (blocos)",
+				"Tooltip": "Distância máxima do jogador ao alvo do cursor. Padrão: 30 blocos"
+			},
+			"EnableLodebreaker": {
+				"Label": "Ativar: Quebra-veios",
+				"Tooltip": "O Quebra-veios na mão minera automaticamente por perto. Desativado, ainda funciona como picareta."
+			},
+			"AutoMine": {
+				"Label": "Mineração automática",
+				"Tooltip": "Minera por perto enquanto você segura o Quebra-veios"
+			},
+			"Radius": {
+				"Label": "Raio de mineração (blocos)",
+				"Tooltip": "Distância em que a ferramenta busca minério ao seu redor"
+			},
+			"BlocksPerSecond": {
+				"Label": "Blocos minerados por segundo",
+				"Tooltip": "Velocidade de mineração do minério encontrado"
+			},
+			"MineActuated": {
+				"Label": "Minerar minério desativado",
+				"Tooltip": "Minera também o minério desativado por atuadores. Desative para preservar as construções com fios"
+			}
+		}
+	}
+}

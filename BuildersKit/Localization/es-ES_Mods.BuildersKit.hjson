@@ -1,0 +1,157 @@
+{
+	"Items": {
+		"ActivationPaint": {
+			"DisplayName": "Pintura de activación",
+			"Tooltip": "Invierte el aspecto de los bloques activos e inactivos sin cambiar su solidez"
+		},
+		"ActivationPaintbrush": {
+			"DisplayName": "Pincel de activación",
+			"Tooltip": "Con pintura de activación en el inventario, haz clic izquierdo en un bloque para invertir su aspecto\\nHaz clic derecho para raspar la pintura"
+		},
+		"PlayerNearSensorItem": {
+			"DisplayName": "Sensor lógico (jugador cerca)",
+			"Tooltip": "Detecta jugadores en un cuadrado a su alrededor\\nGolpea con un martillo para cambiar el área, o mantén Mayús para retroceder\\nApunta con el martillo seleccionado para ver el área"
+		},
+		"CreatureSensorItem": {
+			"DisplayName": "Sensor lógico (criatura)",
+			"Tooltip": "Detecta criaturas hostiles, PNJ de la ciudad, animalitos o jefes en un cuadrado\\nHaz clic derecho para cambiar el objetivo\\nGolpea con un martillo para cambiar el área, o mantén Mayús para retroceder"
+		},
+		"LightningRod": {
+			"DisplayName": "Pararrayos",
+			"Tooltip": "Al aire libre atrae rayos durante las tormentas. Conéctalo a un cable para invocarlos a voluntad"
+		},
+		"GhostBlockWand": {
+			"DisplayName": "Varita de bloques fantasma",
+			"Tooltip": "Convierte los bloques sólidos alrededor del cursor en bloques fantasma que puedes atravesar\nEl clic derecho restaura antes los del área\nEl Clentaminator sigue purificándolos\nAl acabar el tiempo vuelven purificados sin dejar huecos",
+			"Stats": "Duración: {0} s, radio: {1} bloques, alcance: {2} bloques",
+			"Active": "Bloques fantasma: {0}. Próxima restauración en {1}"
+		},
+		"Lodebreaker": {
+			"DisplayName": "Rompevetas",
+			"Tooltip": {
+				"0": "Al sostenerlo, extrae automáticamente los minerales cercanos",
+				"1": "También funciona como pico normal"
+			},
+			"TooltipActive": "Extrae mineral en un radio de {0} bloques a {1} bloques por segundo",
+			"TooltipOff": "Extracción automática desactivada en los ajustes del kit de construcción"
+		}
+	},
+	"Tiles": {
+		"PlayerNearSensorTile.MapEntry": "Sensor lógico (jugador cerca)",
+		"CreatureSensorTile.MapEntry": "Sensor lógico (criatura)",
+		"LightningRodTile.MapEntry": "Pararrayos",
+		"GhostBlock.MapEntry": "Bloque fantasma"
+	},
+	"Messages": {
+		"PlayerAboveArea": "Área del sensor con jugador encima: {0} bloques",
+		"PlayerNearArea": "Área del sensor de jugador cercano: {0} bloques",
+		"CreatureArea": "Área del sensor de criaturas: {0} bloques",
+		"CreatureSensorFilter": "El sensor de criaturas detecta: {0}",
+		"CreatureFilterHostile": "criaturas hostiles",
+		"CreatureFilterTownNpc": "PNJ de la ciudad",
+		"CreatureFilterCritter": "animalitos",
+		"CreatureFilterBoss": "jefes"
+	},
+	"RecipeGroups.AnyCopperBar": "Lingote de cobre o de estaño",
+	"Projectiles.LightningBoltProjectile.DisplayName": "Rayo",
+	"Configs": {
+		"BuildersKitConfig": {
+			"DisplayName": "Ajustes del kit de construcción",
+			"Headers": {
+				"ActivationPaint": "Pintura de activación",
+				"Sensors": "Sensores lógicos",
+				"LightningRod": "Pararrayos",
+				"GhostBlockWand": "Varita de bloques fantasma",
+				"Lodebreaker": "Rompevetas"
+			},
+			"EnableActivationPaint": {
+				"Label": "Activar: Pintura de activación",
+				"Tooltip": "La pintura y el pincel invierten el aspecto de los bloques. Al desactivarlo, la pintura se sigue guardando y se borra al romperlos."
+			},
+			"EnableSensorResize": {
+				"Label": "Activar: Sensores lógicos",
+				"Tooltip": "Permite ajustar el área a martillazos y activa los sensores de jugadores cercanos y criaturas."
+			},
+			"ShowAreaMessages": {
+				"Label": "Avisos de área",
+				"Tooltip": "Muestra el área nueva en el chat tras cada martillazo al sensor."
+			},
+			"ShowAreaPreview": {
+				"Label": "Vista previa del área",
+				"Tooltip": "Dibuja el área al apuntar al sensor con el martillo seleccionado."
+			},
+			"EnableLightningRod": {
+				"Label": "Activar: Pararrayos",
+				"Tooltip": "El pararrayos atrae rayos naturales y los genera al recibir una señal."
+			},
+			"AttractNaturalLightning": {
+				"Label": "Atraer rayos naturales",
+				"Tooltip": "En tormentas, los rayos cercanos caen en el pararrayos a cielo abierto y se descargan a su alrededor"
+			},
+			"WireTriggersStrike": {
+				"Label": "Rayo por cable",
+				"Tooltip": "Una señal por cable al pararrayos invoca un rayo"
+			},
+			"StrikeDamage": {
+				"Label": "Daño del rayo",
+				"Tooltip": "Daño máximo en el centro del impacto. Se reduce a la mitad en el borde"
+			},
+			"StrikeRadiusTiles": {
+				"Label": "Radio del rayo (bloques)",
+				"Tooltip": "Los enemigos a esta distancia del pararrayos sufren daño de rayo"
+			},
+			"CooldownTicks": {
+				"Label": "Recarga (ticks)",
+				"Tooltip": "Ticks mínimos entre rayos en el mismo pararrayos (60 por segundo)"
+			},
+			"AttractRangeTiles": {
+				"Label": "Alcance de atracción (bloques)",
+				"Tooltip": "Los rayos naturales caen en el pararrayos más cercano dentro de este radio del jugador"
+			},
+			"StrikeKnockback": {
+				"Label": "Retroceso del rayo",
+				"Tooltip": "Retroceso de los enemigos alcanzados por un rayo"
+			},
+			"ElectrifiedSeconds": {
+				"Label": "Duración de Electrificado (segundos)",
+				"Tooltip": "Segundos que dura Electrificado tras el impacto. 0 lo desactiva"
+			},
+			"EnableGhostBlockWand": {
+				"Label": "Activar: Varita de bloques fantasma",
+				"Tooltip": "Permite convertir bloques en bloques fantasma con la varita. Los ya convertidos se restauran aunque la desactives."
+			},
+			"DurationSeconds": {
+				"Label": "Duración fantasmal (segundos)",
+				"Tooltip": "Tiempo que puedes atravesar los bloques antes de que se restauren. Por defecto: 180 segundos"
+			},
+			"RadiusTiles": {
+				"Label": "Radio fantasmal (bloques)",
+				"Tooltip": "Radio alrededor del cursor donde los bloques sólidos se vuelven fantasma. Por defecto: 6 bloques"
+			},
+			"MaxRangeTiles": {
+				"Label": "Alcance de la varita (bloques)",
+				"Tooltip": "Distancia máxima entre jugador y objetivo del cursor. Por defecto: 30 bloques"
+			},
+			"EnableLodebreaker": {
+				"Label": "Activar: Rompevetas",
+				"Tooltip": "El Rompevetas extrae mineral cercano al sostenerlo. Si lo desactivas, sigue funcionando como pico."
+			},
+			"AutoMine": {
+				"Label": "Extracción automática",
+				"Tooltip": "Extrae minerales cercanos mientras sostienes el Rompevetas"
+			},
+			"Radius": {
+				"Label": "Radio de extracción (bloques)",
+				"Tooltip": "Distancia a la que la herramienta busca mineral a tu alrededor"
+			},
+			"BlocksPerSecond": {
+				"Label": "Bloques extraídos por segundo",
+				"Tooltip": "Velocidad de extracción del mineral encontrado"
+			},
+			"MineActuated": {
+				"Label": "Extraer mineral desactivado",
+				"Tooltip": "Extrae también el mineral desactivado con actuadores. Desactívalo para respetar las construcciones con cables"
+			}
+		}
+	}
+}

@@ -1,1 +1,3 @@
 Six building and wiring tools in one mod: Activation Paint, resizable logic sensors, a Creature Logic Sensor, a Lightning Rod, the Ghost Block Wand and the Lodebreaker auto-mining pickaxe. Each feature can be switched off in its own config section.
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.

@@ -1,0 +1,157 @@
+{
+	"Items": {
+		"ActivationPaint": {
+			"DisplayName": "Farba aktywacyjna",
+			"Tooltip": "Zamienia wygląd aktywnych i nieaktywnych bloków bez zmiany ich przenikalności"
+		},
+		"ActivationPaintbrush": {
+			"DisplayName": "Pędzel aktywacyjny",
+			"Tooltip": "Mając farbę aktywacyjną w ekwipunku, kliknij blok lewym przyciskiem, by odwrócić jego wygląd\\nKliknij prawym, by zeskrobać farbę"
+		},
+		"PlayerNearSensorItem": {
+			"DisplayName": "Sensor logiczny (gracz w pobliżu)",
+			"Tooltip": "Wykrywa graczy w kwadracie wokół siebie\\nUderz młotem, aby zmienić obszar, przytrzymaj Shift, aby cofnąć\\nWskaż sensor z wybranym młotem, aby zobaczyć obszar"
+		},
+		"CreatureSensorItem": {
+			"DisplayName": "Sensor logiczny (stworzenie)",
+			"Tooltip": "Wykrywa wrogie stworzenia, mieszkańców, zwierzątka lub bossów w kwadracie\\nKliknij prawym przyciskiem, aby zmienić cel\\nUderz młotem, aby zmienić obszar, przytrzymaj Shift, aby cofnąć"
+		},
+		"LightningRod": {
+			"DisplayName": "Piorunochron",
+			"Tooltip": "Pod gołym niebem przyciąga pioruny w czasie burzy. Podłącz przewód, by wywołać uderzenie na żądanie"
+		},
+		"GhostBlockWand": {
+			"DisplayName": "Różdżka widmowych bloków",
+			"Tooltip": "Zmienia stałe bloki wokół kursora w widmowe bloki, przez które można przejść\nPrawy przycisk przywraca je wcześniej w zasięgu\nCzyściciel-skaziciel nadal je oczyszcza\nPo upływie czasu wracają oczyszczone, nie zostawiając dziur",
+			"Stats": "Czas: {0} s, promień: {1} bloków, zasięg: {2} bloków",
+			"Active": "Widmowe bloki: {0}, kolejne przywrócenie za {1}"
+		},
+		"Lodebreaker": {
+			"DisplayName": "Kruszyciel żył",
+			"Tooltip": {
+				"0": "Trzymany w ręku automatycznie wydobywa pobliską rudę",
+				"1": "Działa też jak zwykły kilof"
+			},
+			"TooltipActive": "Wydobywa rudę w promieniu {0} bloków z szybkością {1} bloków na sekundę",
+			"TooltipOff": "Automatyczne wydobycie wyłączono w ustawieniach zestawu budowniczego"
+		}
+	},
+	"Tiles": {
+		"PlayerNearSensorTile.MapEntry": "Sensor logiczny (gracz w pobliżu)",
+		"CreatureSensorTile.MapEntry": "Sensor logiczny (stworzenie)",
+		"LightningRodTile.MapEntry": "Piorunochron",
+		"GhostBlock.MapEntry": "Widmowy blok"
+	},
+	"Messages": {
+		"PlayerAboveArea": "Obszar sensora gracza powyżej: {0} bloków",
+		"PlayerNearArea": "Obszar sensora gracza w pobliżu: {0} bloków",
+		"CreatureArea": "Obszar sensora stworzeń: {0} bloków",
+		"CreatureSensorFilter": "Sensor stworzeń wykrywa: {0}",
+		"CreatureFilterHostile": "wrogie stworzenia",
+		"CreatureFilterTownNpc": "mieszkańcy",
+		"CreatureFilterCritter": "zwierzątka",
+		"CreatureFilterBoss": "bossowie"
+	},
+	"RecipeGroups.AnyCopperBar": "Sztabka miedzi lub cyny",
+	"Projectiles.LightningBoltProjectile.DisplayName": "Piorun",
+	"Configs": {
+		"BuildersKitConfig": {
+			"DisplayName": "Ustawienia zestawu budowniczego",
+			"Headers": {
+				"ActivationPaint": "Farba aktywacyjna",
+				"Sensors": "Sensory logiczne",
+				"LightningRod": "Piorunochron",
+				"GhostBlockWand": "Różdżka widmowych bloków",
+				"Lodebreaker": "Kruszyciel żył"
+			},
+			"EnableActivationPaint": {
+				"Label": "Włącz: Farba aktywacyjna",
+				"Tooltip": "Farba i pędzel odwracają wygląd bloków. Nawet po wyłączeniu farba zapisuje się i znika po zniszczeniu bloku."
+			},
+			"EnableSensorResize": {
+				"Label": "Włącz: Sensory logiczne",
+				"Tooltip": "Pozwala zmieniać obszar młotem i włącza sensory pobliskich graczy oraz stworzeń."
+			},
+			"ShowAreaMessages": {
+				"Label": "Komunikaty o obszarze",
+				"Tooltip": "Po każdym uderzeniu młotem w sensor pokazuje nowy obszar na czacie."
+			},
+			"ShowAreaPreview": {
+				"Label": "Podgląd obszaru",
+				"Tooltip": "Obrysowuje obszar po wskazaniu sensora z wybranym młotem."
+			},
+			"EnableLightningRod": {
+				"Label": "Włącz: Piorunochron",
+				"Tooltip": "Piorunochron przyciąga naturalne pioruny i wywołuje je na sygnał z przewodu."
+			},
+			"AttractNaturalLightning": {
+				"Label": "Przyciągaj naturalne pioruny",
+				"Tooltip": "Podczas burzy pobliskie pioruny uderzają w odsłonięty piorunochron i wyładowują się wokół niego"
+			},
+			"WireTriggersStrike": {
+				"Label": "Piorun na sygnał",
+				"Tooltip": "Sygnał z przewodu do piorunochronu wywołuje piorun"
+			},
+			"StrikeDamage": {
+				"Label": "Obrażenia pioruna",
+				"Tooltip": "Maksymalne obrażenia w środku uderzenia, na brzegu maleją o połowę"
+			},
+			"StrikeRadiusTiles": {
+				"Label": "Promień uderzenia (bloki)",
+				"Tooltip": "Wrogowie w tej odległości od piorunochronu otrzymują obrażenia od pioruna"
+			},
+			"CooldownTicks": {
+				"Label": "Odnowienie (takty)",
+				"Tooltip": "Minimalna liczba taktów między uderzeniami w ten sam piorunochron (60 na sekundę)"
+			},
+			"AttractRangeTiles": {
+				"Label": "Zasięg przyciągania (bloki)",
+				"Tooltip": "Naturalne pioruny trafiają w najbliższy piorunochron w tym promieniu od gracza"
+			},
+			"StrikeKnockback": {
+				"Label": "Odrzut pioruna",
+				"Tooltip": "Siła odrzutu wrogów trafionych piorunem"
+			},
+			"ElectrifiedSeconds": {
+				"Label": "Czas elektryzacji (sekundy)",
+				"Tooltip": "Ile sekund po uderzeniu trwa elektryzacja. 0 wyłącza efekt"
+			},
+			"EnableGhostBlockWand": {
+				"Label": "Włącz: Różdżka widmowych bloków",
+				"Tooltip": "Różdżka zmienia bloki w widmowe. Istniejące widmowe bloki wrócą do normy nawet po wyłączeniu."
+			},
+			"DurationSeconds": {
+				"Label": "Czas przenikania (sekundy)",
+				"Tooltip": "Jak długo można przechodzić przez bloki przed ich przywróceniem. Domyślnie 180 sekund"
+			},
+			"RadiusTiles": {
+				"Label": "Promień przemiany (bloki)",
+				"Tooltip": "Promień wokół kursora, w którym stałe bloki stają się widmowe. Domyślnie 6 bloków"
+			},
+			"MaxRangeTiles": {
+				"Label": "Zasięg różdżki (bloki)",
+				"Tooltip": "Maksymalna odległość celu pod kursorem od gracza. Domyślnie 30 bloków"
+			},
+			"EnableLodebreaker": {
+				"Label": "Włącz: Kruszyciel żył",
+				"Tooltip": "Trzymany Kruszyciel żył automatycznie wydobywa pobliską rudę. Po wyłączeniu działa jak zwykły kilof."
+			},
+			"AutoMine": {
+				"Label": "Automatyczne wydobycie",
+				"Tooltip": "Wydobywa pobliską rudę, gdy trzymasz Kruszyciel żył"
+			},
+			"Radius": {
+				"Label": "Promień wydobycia (bloki)",
+				"Tooltip": "Jak daleko od ciebie narzędzie szuka rudy"
+			},
+			"BlocksPerSecond": {
+				"Label": "Wydobywane bloki na sekundę",
+				"Tooltip": "Szybkość wydobywania znalezionej rudy"
+			},
+			"MineActuated": {
+				"Label": "Wydobywaj nieaktywne rudy",
+				"Tooltip": "Wydobywa też rudę wyłączoną aktywatorem. Wyłącz, by chronić konstrukcje z przewodami"
+			}
+		}
+	}
+}

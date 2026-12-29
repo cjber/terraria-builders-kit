@@ -1,0 +1,157 @@
+{
+	"Items": {
+		"ActivationPaint": {
+			"DisplayName": "Vernice di attivazione",
+			"Tooltip": "Inverte l’aspetto dei blocchi attivi e inattivi senza modificarne la solidità"
+		},
+		"ActivationPaintbrush": {
+			"DisplayName": "Pennello di attivazione",
+			"Tooltip": "Con vernice di attivazione nell’inventario, clic sinistro su un blocco per invertirne l’aspetto\\nClic destro per raschiare via la vernice"
+		},
+		"PlayerNearSensorItem": {
+			"DisplayName": "Sensore logico (giocatore vicino)",
+			"Tooltip": "Rileva giocatori in un quadrato circostante\\nColpisci col martello per cambiare area, tieni premuto Maiusc per tornare indietro\\nPunta il sensore col martello selezionato per vedere l’area"
+		},
+		"CreatureSensorItem": {
+			"DisplayName": "Sensore logico (creatura)",
+			"Tooltip": "Rileva creature ostili, PNG cittadini, animaletti o boss in un quadrato\\nClic destro per cambiare bersaglio\\nColpisci col martello per cambiare area, tieni premuto Maiusc per tornare indietro"
+		},
+		"LightningRod": {
+			"DisplayName": "Parafulmine",
+			"Tooltip": "All’aperto attira i fulmini durante i temporali. Collegalo a un filo per richiamarli a comando"
+		},
+		"GhostBlockWand": {
+			"DisplayName": "Bacchetta dei blocchi fantasma",
+			"Tooltip": "Trasforma i blocchi solidi attorno al cursore in blocchi fantasma attraversabili\nClic destro per ripristinarli in anticipo nell’area\nIl Puricontaminatore può ancora purificarli\nAllo scadere tornano purificati senza lasciare buchi",
+			"Stats": "Durata {0} s, raggio {1} blocchi, portata {2} blocchi",
+			"Active": "Blocchi fantasma: {0}, prossimo ripristino tra {1}"
+		},
+		"Lodebreaker": {
+			"DisplayName": "Spaccavene",
+			"Tooltip": {
+				"0": "In mano estrae automaticamente i minerali vicini",
+				"1": "Funziona anche come piccone normale"
+			},
+			"TooltipActive": "Estrae minerali entro {0} blocchi a {1} blocchi al secondo",
+			"TooltipOff": "Estrazione automatica disattivata nelle impostazioni del kit da costruttore"
+		}
+	},
+	"Tiles": {
+		"PlayerNearSensorTile.MapEntry": "Sensore logico (giocatore vicino)",
+		"CreatureSensorTile.MapEntry": "Sensore logico (creatura)",
+		"LightningRodTile.MapEntry": "Parafulmine",
+		"GhostBlock.MapEntry": "Blocco fantasma"
+	},
+	"Messages": {
+		"PlayerAboveArea": "Area sensore giocatore sopra: {0} blocchi",
+		"PlayerNearArea": "Area sensore giocatore vicino: {0} blocchi",
+		"CreatureArea": "Area sensore creature: {0} blocchi",
+		"CreatureSensorFilter": "Il sensore di creature rileva: {0}",
+		"CreatureFilterHostile": "creature ostili",
+		"CreatureFilterTownNpc": "PNG cittadini",
+		"CreatureFilterCritter": "animaletti",
+		"CreatureFilterBoss": "boss"
+	},
+	"RecipeGroups.AnyCopperBar": "Barra di rame o di latta",
+	"Projectiles.LightningBoltProjectile.DisplayName": "Fulmine",
+	"Configs": {
+		"BuildersKitConfig": {
+			"DisplayName": "Impostazioni kit da costruttore",
+			"Headers": {
+				"ActivationPaint": "Vernice di attivazione",
+				"Sensors": "Sensori logici",
+				"LightningRod": "Parafulmine",
+				"GhostBlockWand": "Bacchetta dei blocchi fantasma",
+				"Lodebreaker": "Spaccavene"
+			},
+			"EnableActivationPaint": {
+				"Label": "Attiva: Vernice di attivazione",
+				"Tooltip": "Vernice e pennello invertono l’aspetto dei blocchi. Anche a opzione disattivata la vernice viene salvata e rimossa alla distruzione."
+			},
+			"EnableSensorResize": {
+				"Label": "Attiva: Sensori logici",
+				"Tooltip": "Permette di regolare l’area col martello e attiva i sensori di giocatori vicini e creature."
+			},
+			"ShowAreaMessages": {
+				"Label": "Messaggi area",
+				"Tooltip": "Mostra in chat la nuova area dopo ogni martellata sul sensore."
+			},
+			"ShowAreaPreview": {
+				"Label": "Anteprima area",
+				"Tooltip": "Delinea l’area puntando il sensore col martello selezionato."
+			},
+			"EnableLightningRod": {
+				"Label": "Attiva: Parafulmine",
+				"Tooltip": "Il parafulmine attira i fulmini naturali e li richiama via cavo."
+			},
+			"AttractNaturalLightning": {
+				"Label": "Attira fulmini naturali",
+				"Tooltip": "Durante i temporali i fulmini vicini colpiscono il parafulmine all’aperto e si scaricano attorno"
+			},
+			"WireTriggersStrike": {
+				"Label": "Fulmine via cavo",
+				"Tooltip": "Un segnale via cavo al parafulmine richiama un fulmine"
+			},
+			"StrikeDamage": {
+				"Label": "Danni del fulmine",
+				"Tooltip": "Danni massimi al centro dell’impatto, dimezzati ai margini"
+			},
+			"StrikeRadiusTiles": {
+				"Label": "Raggio del fulmine (blocchi)",
+				"Tooltip": "I nemici entro questa distanza dal parafulmine subiscono danni da fulmine"
+			},
+			"CooldownTicks": {
+				"Label": "Ricarica (tick)",
+				"Tooltip": "Tick minimi tra due fulmini sullo stesso parafulmine (60 al secondo)"
+			},
+			"AttractRangeTiles": {
+				"Label": "Raggio d’attrazione (blocchi)",
+				"Tooltip": "I fulmini naturali colpiscono il parafulmine più vicino entro questa distanza dal giocatore"
+			},
+			"StrikeKnockback": {
+				"Label": "Spinta del fulmine",
+				"Tooltip": "Spinta sui nemici colpiti dal fulmine"
+			},
+			"ElectrifiedSeconds": {
+				"Label": "Durata di Elettrificato (secondi)",
+				"Tooltip": "Secondi di elettrificazione dopo l’impatto. 0 disattiva l’effetto"
+			},
+			"EnableGhostBlockWand": {
+				"Label": "Attiva: Bacchetta dei blocchi fantasma",
+				"Tooltip": "La bacchetta crea blocchi fantasma. Quelli esistenti tornano normali anche se la disattivi."
+			},
+			"DurationSeconds": {
+				"Label": "Durata fantasma (secondi)",
+				"Tooltip": "Per quanto tempo i blocchi restano attraversabili. Predefinito: 180 secondi"
+			},
+			"RadiusTiles": {
+				"Label": "Raggio fantasma (blocchi)",
+				"Tooltip": "Raggio intorno al cursore in cui i blocchi solidi diventano fantasma. Predefinito: 6 blocchi"
+			},
+			"MaxRangeTiles": {
+				"Label": "Portata bacchetta (blocchi)",
+				"Tooltip": "Distanza massima tra giocatore e bersaglio del cursore. Predefinito: 30 blocchi"
+			},
+			"EnableLodebreaker": {
+				"Label": "Attiva: Spaccavene",
+				"Tooltip": "Lo Spaccavene in mano estrae i minerali vicini. Anche disattivato funziona da piccone."
+			},
+			"AutoMine": {
+				"Label": "Estrazione automatica",
+				"Tooltip": "Estrae minerali vicini mentre impugni lo Spaccavene"
+			},
+			"Radius": {
+				"Label": "Raggio di scavo (blocchi)",
+				"Tooltip": "Distanza a cui lo strumento cerca minerali intorno a te"
+			},
+			"BlocksPerSecond": {
+				"Label": "Blocchi estratti al secondo",
+				"Tooltip": "Velocità di estrazione dei minerali trovati"
+			},
+			"MineActuated": {
+				"Label": "Estrai minerale disattivato",
+				"Tooltip": "Estrae anche i minerali disattivati da attuatori. Disattiva per preservare le costruzioni cablate"
+			}
+		}
+	}
+}

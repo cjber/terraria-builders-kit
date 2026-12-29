@@ -1,0 +1,157 @@
+{
+	"Items": {
+		"ActivationPaint": {
+			"DisplayName": "致动漆",
+			"Tooltip": "互换激活和未激活物块的外观，不改变能否穿过"
+		},
+		"ActivationPaintbrush": {
+			"DisplayName": "致动漆刷",
+			"Tooltip": "物品栏内有致动漆时左键点击物块，反转其外观\\n右键点击已上漆的物块刮掉油漆"
+		},
+		"PlayerNearSensorItem": {
+			"DisplayName": "逻辑感应器（玩家靠近）",
+			"Tooltip": "检测周围正方形区域内的玩家\\n用锤敲击循环切换范围，按住Shift可反向切换\\n选中锤子并悬停在感应器上预览范围"
+		},
+		"CreatureSensorItem": {
+			"DisplayName": "逻辑感应器（生物）",
+			"Tooltip": "检测周围正方形区域内的敌对生物、城镇NPC、小动物或Boss\\n右键切换检测对象\\n用锤敲击循环切换范围，按住Shift可反向切换"
+		},
+		"LightningRod": {
+			"DisplayName": "避雷针",
+			"Tooltip": "露天放置可在雷暴中吸引闪电。接线后可随时引雷"
+		},
+		"GhostBlockWand": {
+			"DisplayName": "幽灵块魔杖",
+			"Tooltip": "将光标周围的实体物块变为可穿过的幽灵块\n右键提前还原范围内的幽灵块\n环境改造枪的喷雾仍能净化幽灵块\n时间结束后净化过的物块会原样还原，不留空洞",
+			"Stats": "持续{0}秒，半径{1}格，施放距离{2}格",
+			"Active": "幽灵块：{0}，距下次还原还有{1}"
+		},
+		"Lodebreaker": {
+			"DisplayName": "碎脉镐",
+			"Tooltip": {
+				"0": "手持时自动开采周围的矿石",
+				"1": "也可当普通镐使用"
+			},
+			"TooltipActive": "每秒开采{1}块矿石，范围为{0}格",
+			"TooltipOff": "建筑工具包设置中已关闭自动开采"
+		}
+	},
+	"Tiles": {
+		"PlayerNearSensorTile.MapEntry": "逻辑感应器（玩家靠近）",
+		"CreatureSensorTile.MapEntry": "逻辑感应器（生物）",
+		"LightningRodTile.MapEntry": "避雷针",
+		"GhostBlock.MapEntry": "幽灵块"
+	},
+	"Messages": {
+		"PlayerAboveArea": "玩家出入上方感应范围：{0}格",
+		"PlayerNearArea": "玩家靠近感应范围：{0}格",
+		"CreatureArea": "生物感应范围：{0}格",
+		"CreatureSensorFilter": "生物感应器检测：{0}",
+		"CreatureFilterHostile": "敌对生物",
+		"CreatureFilterTownNpc": "城镇NPC",
+		"CreatureFilterCritter": "小动物",
+		"CreatureFilterBoss": "Boss"
+	},
+	"RecipeGroups.AnyCopperBar": "铜锭或锡锭",
+	"Projectiles.LightningBoltProjectile.DisplayName": "闪电",
+	"Configs": {
+		"BuildersKitConfig": {
+			"DisplayName": "建筑工具包设置",
+			"Headers": {
+				"ActivationPaint": "致动漆",
+				"Sensors": "逻辑感应器",
+				"LightningRod": "避雷针",
+				"GhostBlockWand": "幽灵块魔杖",
+				"Lodebreaker": "碎脉镐"
+			},
+			"EnableActivationPaint": {
+				"Label": "启用致动漆",
+				"Tooltip": "允许致动漆和致动漆刷反转物块外观。关闭后涂漆仍会保存，并在物块被破坏时清除。"
+			},
+			"EnableSensorResize": {
+				"Label": "启用逻辑感应器",
+				"Tooltip": "允许用锤敲击感应器改变范围，并启用玩家靠近和生物感应器的检测功能。"
+			},
+			"ShowAreaMessages": {
+				"Label": "显示范围消息",
+				"Tooltip": "每次用锤敲击感应器时，在聊天中显示新范围。"
+			},
+			"ShowAreaPreview": {
+				"Label": "预览范围",
+				"Tooltip": "选中锤子并将光标悬停在感应器上时，勾勒检测范围。"
+			},
+			"EnableLightningRod": {
+				"Label": "启用避雷针",
+				"Tooltip": "允许避雷针吸引自然闪电并通过电线引雷。"
+			},
+			"AttractNaturalLightning": {
+				"Label": "吸引自然闪电",
+				"Tooltip": "雷暴时，附近的闪电会击中露天放置的避雷针并向周围放电"
+			},
+			"WireTriggersStrike": {
+				"Label": "电线引雷",
+				"Tooltip": "通过电线向避雷针发送信号即可引雷"
+			},
+			"StrikeDamage": {
+				"Label": "雷击伤害",
+				"Tooltip": "雷击中心对敌怪造成的最大伤害，边缘处衰减至一半"
+			},
+			"StrikeRadiusTiles": {
+				"Label": "雷击半径（格）",
+				"Tooltip": "距避雷针此范围内的敌怪受到雷击伤害"
+			},
+			"CooldownTicks": {
+				"Label": "冷却时间（刻）",
+				"Tooltip": "同一避雷针两次引雷之间最少间隔的刻数（60刻为1秒）"
+			},
+			"AttractRangeTiles": {
+				"Label": "引雷范围（格）",
+				"Tooltip": "自然闪电会击中玩家此范围内最近的避雷针"
+			},
+			"StrikeKnockback": {
+				"Label": "雷击击退力",
+				"Tooltip": "雷击命中敌怪时施加的击退力"
+			},
+			"ElectrifiedSeconds": {
+				"Label": "带电时长（秒）",
+				"Tooltip": "敌怪被雷击后保持带电的秒数，设为0则关闭"
+			},
+			"EnableGhostBlockWand": {
+				"Label": "启用幽灵块魔杖",
+				"Tooltip": "允许魔杖将物块变为幽灵块。关闭后已有的幽灵块仍会还原。"
+			},
+			"DurationSeconds": {
+				"Label": "幽灵状态时长（秒）",
+				"Tooltip": "幽灵块还原前可穿过的时长，默认为180秒"
+			},
+			"RadiusTiles": {
+				"Label": "幽灵化半径（格）",
+				"Tooltip": "光标周围实体物块变为幽灵块的半径，默认为6格"
+			},
+			"MaxRangeTiles": {
+				"Label": "魔杖施放距离（格）",
+				"Tooltip": "玩家与光标目标之间的最远距离，默认为30格"
+			},
+			"EnableLodebreaker": {
+				"Label": "启用碎脉镐",
+				"Tooltip": "手持碎脉镐时自动开采附近矿石。关闭后仍可当普通镐使用。"
+			},
+			"AutoMine": {
+				"Label": "自动开采",
+				"Tooltip": "手持碎脉镐时开采附近矿石"
+			},
+			"Radius": {
+				"Label": "开采半径（格）",
+				"Tooltip": "工具以你为中心搜索矿石的距离"
+			},
+			"BlocksPerSecond": {
+				"Label": "每秒开采物块数",
+				"Tooltip": "工具开采所发现矿石的速度"
+			},
+			"MineActuated": {
+				"Label": "开采被致动的矿石",
+				"Tooltip": "也开采被制动器关闭的矿石。关闭此选项可保护接线建筑"
+			}
+		}
+	}
+}

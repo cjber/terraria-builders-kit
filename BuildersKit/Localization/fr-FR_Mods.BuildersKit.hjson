@@ -1,0 +1,157 @@
+{
+	"Items": {
+		"ActivationPaint": {
+			"DisplayName": "Peinture d’activation",
+			"Tooltip": "Inverse l’aspect des blocs actifs et inactifs sans changer leur solidité"
+		},
+		"ActivationPaintbrush": {
+			"DisplayName": "Pinceau d’activation",
+			"Tooltip": "Avec de la peinture d’activation dans l’inventaire, clic gauche pour inverser l’aspect d’un bloc\\nClic droit pour gratter la peinture"
+		},
+		"PlayerNearSensorItem": {
+			"DisplayName": "Capteur logique (joueur proche)",
+			"Tooltip": "Détecte les joueurs dans un carré autour du capteur\\nFrappez au marteau pour changer la zone, avec Maj pour revenir en arrière\\nSurvolez le capteur avec le marteau sélectionné pour voir la zone"
+		},
+		"CreatureSensorItem": {
+			"DisplayName": "Capteur logique (créature)",
+			"Tooltip": "Détecte les créatures hostiles, PNJ de ville, petites créatures ou boss dans un carré\\nClic droit pour changer la cible\\nFrappez au marteau pour changer la zone, avec Maj pour revenir en arrière"
+		},
+		"LightningRod": {
+			"DisplayName": "Paratonnerre",
+			"Tooltip": "Attire la foudre à ciel ouvert pendant les orages. Reliez-le à un fil pour la déclencher à volonté"
+		},
+		"GhostBlockWand": {
+			"DisplayName": "Baguette de blocs fantômes",
+			"Tooltip": "Transforme les blocs solides autour du curseur en blocs fantômes traversables\nClic droit pour les rétablir plus tôt dans la zone\nLe Nettoyeur peut toujours les purifier\nÀ la fin du délai, ils reviennent purifiés sans laisser de trou",
+			"Stats": "Durée : {0} s, rayon : {1} blocs, portée : {2} blocs",
+			"Active": "Blocs fantômes : {0}, prochaine restauration dans {1}"
+		},
+		"Lodebreaker": {
+			"DisplayName": "Brise-filons",
+			"Tooltip": {
+				"0": "En main, extrait automatiquement les minerais proches",
+				"1": "Sert aussi de pioche ordinaire"
+			},
+			"TooltipActive": "Extrait le minerai dans un rayon de {0} blocs à {1} blocs par seconde",
+			"TooltipOff": "Extraction automatique désactivée dans les paramètres du kit de construction"
+		}
+	},
+	"Tiles": {
+		"PlayerNearSensorTile.MapEntry": "Capteur logique (joueur proche)",
+		"CreatureSensorTile.MapEntry": "Capteur logique (créature)",
+		"LightningRodTile.MapEntry": "Paratonnerre",
+		"GhostBlock.MapEntry": "Bloc fantôme"
+	},
+	"Messages": {
+		"PlayerAboveArea": "Zone du capteur joueur au-dessus : {0} blocs",
+		"PlayerNearArea": "Zone du capteur joueur proche : {0} blocs",
+		"CreatureArea": "Zone du capteur de créatures : {0} blocs",
+		"CreatureSensorFilter": "Le capteur de créatures détecte : {0}",
+		"CreatureFilterHostile": "créatures hostiles",
+		"CreatureFilterTownNpc": "PNJ de ville",
+		"CreatureFilterCritter": "petites créatures",
+		"CreatureFilterBoss": "boss"
+	},
+	"RecipeGroups.AnyCopperBar": "Lingot de cuivre ou d’étain",
+	"Projectiles.LightningBoltProjectile.DisplayName": "Éclair",
+	"Configs": {
+		"BuildersKitConfig": {
+			"DisplayName": "Paramètres du kit de construction",
+			"Headers": {
+				"ActivationPaint": "Peinture d’activation",
+				"Sensors": "Capteurs logiques",
+				"LightningRod": "Paratonnerre",
+				"GhostBlockWand": "Baguette de blocs fantômes",
+				"Lodebreaker": "Brise-filons"
+			},
+			"EnableActivationPaint": {
+				"Label": "Activer : Peinture d’activation",
+				"Tooltip": "La peinture et le pinceau inversent l’aspect des blocs. Même si cette option est désactivée, la peinture est sauvegardée et disparaît à la destruction."
+			},
+			"EnableSensorResize": {
+				"Label": "Activer : Capteurs logiques",
+				"Tooltip": "Permet de régler la zone au marteau et active les capteurs de joueurs proches et de créatures."
+			},
+			"ShowAreaMessages": {
+				"Label": "Messages de zone",
+				"Tooltip": "Affiche la nouvelle zone dans le chat à chaque coup de marteau sur le capteur."
+			},
+			"ShowAreaPreview": {
+				"Label": "Aperçu de zone",
+				"Tooltip": "Trace la zone au survol du capteur avec le marteau sélectionné."
+			},
+			"EnableLightningRod": {
+				"Label": "Activer : Paratonnerre",
+				"Tooltip": "Le paratonnerre capte la foudre naturelle et la déclenche sur signal filaire."
+			},
+			"AttractNaturalLightning": {
+				"Label": "Attirer la foudre naturelle",
+				"Tooltip": "En cas d’orage, la foudre proche frappe le paratonnerre à ciel ouvert et se décharge autour"
+			},
+			"WireTriggersStrike": {
+				"Label": "Foudre par câble",
+				"Tooltip": "Un signal par fil au paratonnerre fait tomber la foudre"
+			},
+			"StrikeDamage": {
+				"Label": "Dégâts de foudre",
+				"Tooltip": "Dégâts maximaux au centre de l’impact, réduits de moitié au bord"
+			},
+			"StrikeRadiusTiles": {
+				"Label": "Rayon d’impact (blocs)",
+				"Tooltip": "Les ennemis à cette distance du paratonnerre subissent des dégâts de foudre"
+			},
+			"CooldownTicks": {
+				"Label": "Recharge (ticks)",
+				"Tooltip": "Délai minimal entre deux impacts sur le même paratonnerre (60 ticks par seconde)"
+			},
+			"AttractRangeTiles": {
+				"Label": "Portée d’attraction (blocs)",
+				"Tooltip": "La foudre naturelle frappe le paratonnerre le plus proche dans ce rayon autour du joueur"
+			},
+			"StrikeKnockback": {
+				"Label": "Recul de la foudre",
+				"Tooltip": "Recul infligé aux ennemis foudroyés"
+			},
+			"ElectrifiedSeconds": {
+				"Label": "Durée d’électrification (secondes)",
+				"Tooltip": "Secondes d’électrification après l’impact. 0 désactive l’effet"
+			},
+			"EnableGhostBlockWand": {
+				"Label": "Activer : Baguette de blocs fantômes",
+				"Tooltip": "La baguette transforme les blocs en blocs fantômes. Même désactivée, les blocs existants retrouvent leur état initial."
+			},
+			"DurationSeconds": {
+				"Label": "Durée fantôme (secondes)",
+				"Tooltip": "Durée pendant laquelle les blocs restent traversables. Par défaut : 180 secondes"
+			},
+			"RadiusTiles": {
+				"Label": "Rayon fantôme (blocs)",
+				"Tooltip": "Rayon autour du curseur où les blocs solides deviennent fantômes. Par défaut : 6 blocs"
+			},
+			"MaxRangeTiles": {
+				"Label": "Portée de la baguette (blocs)",
+				"Tooltip": "Distance maximale entre le joueur et la cible du curseur. Par défaut : 30 blocs"
+			},
+			"EnableLodebreaker": {
+				"Label": "Activer : Brise-filons",
+				"Tooltip": "Le Brise-filons en main extrait les minerais proches. Même désactivé, il sert encore de pioche."
+			},
+			"AutoMine": {
+				"Label": "Extraction automatique",
+				"Tooltip": "Extrait les minerais proches quand vous tenez le Brise-filons"
+			},
+			"Radius": {
+				"Label": "Rayon d’extraction (blocs)",
+				"Tooltip": "Distance de recherche de minerai autour de vous"
+			},
+			"BlocksPerSecond": {
+				"Label": "Blocs extraits par seconde",
+				"Tooltip": "Vitesse d’extraction des minerais trouvés"
+			},
+			"MineActuated": {
+				"Label": "Extraire le minerai désactivé",
+				"Tooltip": "Extrait aussi le minerai désactivé par actionneur. Désactivez pour préserver les constructions câblées"
+			}
+		}
+	}
+}

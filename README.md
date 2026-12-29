@@ -64,6 +64,10 @@ Hold it and it mines ore around you without swinging, nearest first, at the conf
 
 The Lodebreaker breaking up the copper and iron seam on the left while the actuated gold and silver ore on the right stays in place.
 
+## Languages
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 Requires tModLoader for Terraria 1.4.4. Works in single player and multiplayer; install Builder's Kit on the server and every client. The config is server-side in multiplayer, with one section and switch per tool. The server owns the shared paint, sensor, ghost block and lightning state and saves it with the world. Other mods' biome conversions still run on ghost blocks, and the Lodebreaker mines modded ores flagged as ore. Natural lightning needs open sky; wire triggering works anywhere a wire reaches.
