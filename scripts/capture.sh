@@ -273,6 +273,7 @@ exec 3>&-
 rm -f "$fifo"
 
 python3 - "$out" <<'PY'
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -281,12 +282,19 @@ from PIL import Image, ImageStat
 out = Path(sys.argv[1])
 dest = Path("docs/screenshots")
 names = ["activation-paint.png", "logic-sensors.png", "lightning-rod.png", "ghost-block-wand.png", "lodebreaker.png", "creature-sensor.png"]
-failed = False
+failed = set()
+# Passing shots are copied even when others fail; CAPTURE_SHOTS=a,b judges and copies only those.
+only = os.environ.get("CAPTURE_SHOTS", "").replace(",", " ").split()
+if only:
+    unknown = set(only) - {name[:-4] for name in names}
+    if unknown:
+        sys.exit(f"unknown CAPTURE_SHOTS: {', '.join(sorted(unknown))}")
+    names = [name for name in names if name[:-4] in only]
 for name in names:
     path = out / name
     if not path.is_file():
         print(f"missing capture {path}", file=sys.stderr)
-        failed = True
+        failed.add(name)
         continue
     im = Image.open(path).convert("RGB")
     w, h = im.size
@@ -301,21 +309,23 @@ for name in names:
         q = list(quad.resize((80, 45)).getdata())
         if sum(1 for r, g, b in q if r + g + b < 8) / len(q) > 0.6:
             print(f"  rejected: a quadrant is mostly black", file=sys.stderr)
-            failed = True
+            failed.add(name)
             break
     if w < 1600 or h < 900:
         print(f"  rejected: too small", file=sys.stderr)
-        failed = True
+        failed.add(name)
     if mean < 45.0 or std < 12.0:
         print(f"  rejected: dark or blank", file=sys.stderr)
-        failed = True
+        failed.add(name)
     if dark > 0.15:
         print(f"  rejected: more than 15 percent dark pixels ({dark:.2f})", file=sys.stderr)
-        failed = True
-if failed:
-    sys.exit(1)
+        failed.add(name)
 dest.mkdir(parents=True, exist_ok=True)
-for name in names:
+passed = [name for name in names if name not in failed]
+for name in passed:
     shutil.copyfile(out / name, dest / name)
-print("captured docs/screenshots/" + ", ".join(names))
+print("captured docs/screenshots/" + ", ".join(passed))
+rejected = [name[:-4] for name in names if name in failed]
+if rejected:
+    sys.exit(f"rejected: {', '.join(rejected)}; redo with CAPTURE_SHOTS={','.join(rejected)}")
 PY
